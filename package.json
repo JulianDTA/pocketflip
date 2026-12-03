@@ -1,0 +1,17 @@
+{
+  "name": "pocketflip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PocketFlip: tu móvil es la tabla",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
