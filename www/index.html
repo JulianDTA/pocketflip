@@ -3,142 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#efe8da">
 <title>PocketFlip</title>
 <style>
-/* VOICE: pixel brutalism; raw grid, hard blocks, no curves, no gradients, nothing polite
-   IDEA: the phone is the deck; the screen is a low-res slab of concrete it smashes into
-   PICTURE: a 12-colour dithered pixel deck on cracked pixel concrete, rendered at 1/4 resolution
-   COLOUR and TYPE: concrete greys, ink black, paper, signal red, acid yellow; Silkscreen + VT323
-   LAYOUT: boxed HUD cells on top, deck centre, trick name in a hard label block, terminal strip below */
-@font-face{font-family:Silk;src:url(fonts/silk-400.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Silk;src:url(fonts/silk-700.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Term;src:url(fonts/vt323.woff2) format('woff2');font-display:swap}
-:root{color-scheme:dark;--ink:#0d0d0d;--paper:#f2efe6;--red:#ff2d1f;--acid:#e4ff1a;--conc:#8b8882;--dark:#3a3936}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;border-radius:0}
+/* VOICE: calm retro-tech; a well-made object, not a poster
+   IDEA: a 90s handheld gadget: amber backlit segment LCD in a plastic bezel, rubber buttons
+   PICTURE: a 3D skateboard with metal trucks, urethane wheels, glossy graphic and a soft floor shadow
+   COLOUR and TYPE: graphite plastic, warm grey studio floor, amber LCD, safety orange accent, cream; DSEG7/DSEG14 + Press Start 2P + system sans
+   LAYOUT: LCD module on top, board in the middle of the floor, one round rubber button below; arcade menu over a turning board */
+@font-face{font-family:D7;src:url(fonts/dseg7.woff2) format('woff2');font-display:block}
+@font-face{font-family:D14;src:url(fonts/dseg14.woff2) format('woff2');font-display:block}
+@font-face{font-family:Arcade;src:url(fonts/arcade.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--plastic:#2b2d32;--cream:#efe6d2;--orange:#ff7a1a;--seg:#2b1a04;--soft:#a9a396}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--conc);color:var(--ink);font:22px/1.15 Term,'VT323',ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-h1,h2{margin:0;font-weight:700}
-.silk{font-family:Silk,ui-monospace,monospace}
-#cv{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-#flash{position:fixed;inset:0;background:var(--red);opacity:0;pointer-events:none}
-#flash.on{animation:fl .45s steps(3) forwards}
-@keyframes fl{0%{opacity:.7}100%{opacity:0}}
+body{margin:0;color:var(--cream);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;
+  background:radial-gradient(90% 60% at 50% 52%,#6b6d73 0%,#45474d 45%,#1f2125 100%)}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(80% 60% at 50% 50%,transparent 40%,#ff3b1f66)}
+#flash.on{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 #app>*{pointer-events:auto}
-.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:10px 10px 0}
-.cell{background:var(--ink);color:var(--paper);border:4px solid var(--ink);box-shadow:6px 6px 0 #0008;padding:4px 8px 6px}
-.cell .lbl{display:block;font-size:17px;color:var(--acid);line-height:1}
-.num{font:700 26px/1 Silk,monospace;white-space:nowrap}
-.cell.r{text-align:right}
-#mult{font:700 28px/1 Silk,monospace;background:var(--acid);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px 10px;align-self:start}
-#mult.bump{background:var(--red);color:var(--paper)}
-.bar{grid-column:1/-1;height:16px;border:4px solid var(--ink);background:var(--dark);margin-top:2px}
-#combo{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--acid) 0 12px,var(--ink) 12px 24px)}
-.stage{position:relative;pointer-events:auto}
-#pop{position:absolute;left:50%;top:8%;max-width:94%;font:700 clamp(28px,10vw,50px)/1 Silk,monospace;text-transform:uppercase;text-align:center;background:var(--acid);color:var(--ink);border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:10px 14px 8px;opacity:0;pointer-events:none;transform:translateX(-50%);text-wrap:balance}
-#pop.on{animation:stamp .24s steps(4) forwards}
-#pop.bail{background:var(--red);color:var(--paper)}
-@keyframes stamp{0%{opacity:1;transform:translateX(-50%) scale(1.7)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
-#pts{position:absolute;left:50%;top:calc(8% + 100px);transform:translateX(-50%);font-size:24px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);padding:2px 10px;white-space:nowrap;opacity:0;pointer-events:none;max-width:94%}
-#pts.on{opacity:1}
-.foot{display:flex;gap:8px;align-items:stretch;padding:0 10px 10px}
-.term{flex:1;background:var(--ink);color:var(--paper);border:4px solid var(--ink);padding:6px 10px;font-size:20px;line-height:1.1}
-#hint::before{content:"> ";color:var(--acid)}
-#diag{color:var(--acid);font-size:17px;margin-top:4px;font-variant-numeric:tabular-nums}
+/* LCD module */
+.device{margin:12px 12px 0;padding:10px;border-radius:22px;background:linear-gradient(180deg,#4a4d54,#2d2f34 55%,#222428);box-shadow:0 14px 28px #0009,inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007}
+.lcd{position:relative;border-radius:10px;padding:10px 12px 10px;color:var(--seg);overflow:hidden;
+  background:radial-gradient(130% 100% at 25% 15%,#ffcf80,#f6a53a 50%,#de7f0c);box-shadow:inset 0 3px 10px #0008,inset 0 0 0 2px #0006}
+.lcd::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000000c 0 1px,transparent 1px 3px);pointer-events:none}
+.lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#ffffff40 0 28%,transparent 29%);pointer-events:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.lab{display:block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;opacity:.75;margin-bottom:4px}
+.f{position:relative;display:inline-block;font-family:D7,monospace;line-height:1;text-shadow:1px 1px 0 #0003;white-space:nowrap}
+.f .g{opacity:.12}
+.f .v{position:absolute;right:0;top:0}
+.num{font-size:clamp(18px,6vw,26px)}
+.r{text-align:right}
+.c{text-align:center}
+#mult.bump{animation:bl .3s steps(2) 2}
+.msg{position:relative;margin-top:10px;font-family:D14,monospace;font-size:clamp(15px,5.2vw,22px);line-height:1.1;white-space:nowrap;text-shadow:1px 1px 0 #0003}
+.msg .g{opacity:.1}
+.msg .v{position:absolute;left:0;top:0;text-transform:uppercase}
+.sub{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-family:D14,monospace;font-size:clamp(11px,3.6vw,14px);line-height:1.1;text-shadow:1px 1px 0 #0003}
+#pts{text-transform:uppercase;white-space:nowrap;overflow:hidden}
+#timer{font-family:D7,monospace;white-space:nowrap}
+.lcd.alert .msg .v{animation:bl .22s steps(2) 5}
+@keyframes bl{50%{opacity:0}}
+.foot{display:flex;gap:14px;align-items:center;padding:0 16px 18px}
+.hint{flex:1;background:#14151899;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35;color:#ddd6c6}
+#diag{margin-top:6px;font:12px/1.3 ui-monospace,Menlo,monospace;color:#f6b25a;font-variant-numeric:tabular-nums}
 #diag:empty{display:none}
-button{font:700 18px Silk,monospace;min-height:52px;padding:0 16px;border:4px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:6px 6px 0 var(--ink);cursor:pointer;text-transform:uppercase}
-button:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
-button:focus-visible{outline:4px solid var(--acid);outline-offset:2px}
-#menuBtn{background:var(--acid)}
-/* menu: a raw grid of boxes on pixel concrete */
-.ov{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;background-color:var(--conc);background-image:linear-gradient(#0000001f 2px,transparent 2px),linear-gradient(90deg,#0000001f 2px,transparent 2px);background-size:24px 24px;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.knob{flex:none;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;color:var(--cream);font:9px Arcade,monospace;
+  background:radial-gradient(circle at 35% 28%,#62666e,#2d2f34 72%);box-shadow:0 6px 0 #141518,0 12px 18px #0009,inset 0 1px 0 #ffffff45}
+.knob:active{transform:translateY(4px);box-shadow:0 2px 0 #141518,0 6px 10px #0009,inset 0 1px 0 #ffffff45}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+/* menu: minimal arcade over the turning board */
+.ov{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,#121317 0%,#121317f2 22%,#12131730 34%,#12131730 58%,#121317ee 70%,#121317 100%);
+  padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 30px)}
 .ov[hidden]{display:none}
-.wrap{max-width:520px;margin:0 auto;display:grid;gap:18px}
-.logo{background:var(--ink);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--red);padding:16px 14px 12px;font:700 clamp(46px,15.5vw,82px)/.9 Silk,monospace;color:var(--acid);letter-spacing:-.02em}
-.logo span{display:block;color:var(--paper);text-shadow:6px 6px 0 var(--red)}
-.strip{display:block;width:100%;height:24px}
-.sub{background:var(--paper);border:4px solid var(--ink);padding:8px 12px;margin:0;font-size:24px}
-.box{background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
-.box h2{background:var(--ink);color:var(--paper);font:700 20px/1 Silk,monospace;padding:10px 12px 8px;text-transform:uppercase}
-.box .in{padding:12px}
-.warn h2{background:var(--red)}
-.btns{display:grid;gap:14px}
-.btns button{min-height:66px;font-size:21px}
-#playSensor{background:var(--red);color:var(--paper)}
-#sensorMsg{margin:0;background:var(--ink);color:var(--acid);padding:8px 12px;border:4px solid var(--ink)}
+.wrap{max-width:460px;margin:0 auto;display:grid;gap:20px}
+.title{font:clamp(26px,8.6vw,40px)/1.2 Arcade,monospace;color:var(--cream);text-shadow:0 4px 0 var(--orange);margin:0;text-align:center}
+.tag{margin:-6px 0 0;text-align:center;color:var(--soft)}
+.spacer{height:min(36vh,300px)}
+.arcade{display:block;width:100%;min-height:66px;border:0;border-radius:16px;cursor:pointer;font:13px/1.4 Arcade,monospace;color:#1b1206;
+  background:linear-gradient(#ffb25a,#ff7a1a);box-shadow:0 7px 0 #a84800,0 14px 22px #0008,inset 0 2px 0 #ffffff80}
+.arcade:active{transform:translateY(5px);box-shadow:0 2px 0 #a84800,0 6px 10px #0008,inset 0 2px 0 #ffffff80}
+.arcade.alt{background:linear-gradient(#f2ede2,#c4bdad);box-shadow:0 7px 0 #77705f,0 14px 22px #0008,inset 0 2px 0 #fff}
+.arcade.alt:active{box-shadow:0 2px 0 #77705f,0 6px 10px #0008,inset 0 2px 0 #fff}
+#sensorMsg{margin:0;padding:10px 12px;border-radius:12px;background:#ff7a1a22;color:#ffb25a}
+.panel{background:linear-gradient(180deg,#2c2e34,#232529);border-radius:18px;padding:16px;box-shadow:0 10px 22px #0007,inset 0 1px 0 #ffffff1f}
+.panel h2{margin:0 0 12px;font:11px/1.4 Arcade,monospace;color:var(--orange)}
+.note{color:#ddd6c6;font-size:15px;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border-radius:12px;background:#141518;box-shadow:inset 0 2px 5px #000a;margin:8px 0 14px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--soft);font:600 15px system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(#4a4d55,#35373d);color:var(--cream);box-shadow:0 2px 4px #0008,inset 0 1px 0 #ffffff30}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ffffff12}
+.sw{position:relative;flex:none;width:60px;height:34px;border:0;border-radius:17px;cursor:pointer;background:#141518;box-shadow:inset 0 2px 5px #000c}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4f1ea,#a9a396);box-shadow:0 2px 4px #000a;transition:left .15s}
+.sw[aria-checked=true]{background:linear-gradient(#ff9a3a,#e06a0a);box-shadow:inset 0 2px 5px #0007}
+.sw[aria-checked=true]::after{left:30px}
+.small{color:var(--soft);font-size:14px;margin:8px 0 0}
 .tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:8px 12px;border-top:3px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #ffffff12}
 .tl li:first-child{border-top:0}
-.tl b{font:700 15px Silk,monospace;text-transform:uppercase}
-.tl .how{grid-column:2/-1;font-size:19px;color:var(--dark)}
-.tl .p{font:700 15px Silk,monospace;white-space:nowrap}
-.ck{color:var(--red)}
-.ck.no{color:#0005}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
-.seg button{font-size:14px;padding:0 4px;box-shadow:4px 4px 0 var(--ink)}
-button[aria-pressed=true]{background:var(--ink);color:var(--acid)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:3px solid var(--ink)}
-.row button{min-height:44px;font-size:14px;min-width:84px;box-shadow:4px 4px 0 var(--ink)}
-.small{color:var(--dark);margin:8px 0 0}
-.ver{margin:0;text-align:center;font:700 13px Silk,monospace;color:var(--ink)}
-@media (prefers-reduced-motion:reduce){#pop.on{animation:none;opacity:1}#flash.on{animation:none}}
+.led{width:10px;height:10px;border-radius:50%;background:#3b2c14;box-shadow:inset 0 1px 2px #000a}
+.led.on{background:radial-gradient(circle at 40% 35%,#ffe1a3,#ff8a00);box-shadow:0 0 8px #ff9a1a}
+.tl b{font-weight:600}
+.tl .how{grid-column:2/-1;color:var(--soft);font-size:14px;margin-top:-4px}
+.tl .p{font:600 14px ui-monospace,Menlo,monospace;color:#f6b25a}
+.ver{margin:0;text-align:center;font:9px Arcade,monospace;color:#6f6a60}
+
+/* ---- neobrutalist layer: thick ink outlines, hard offset shadows, flat colour on cream ---- */
+:root{--ink:#111;--paperN:#fffaf0;--creamN:#efe8da;--mint:#8fe3c0;--sun:#ffd23f}
+body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#e2d9c7 60%,#cfc4ae 100%)}
+.device{border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink),inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007}
+.lcd{border:3px solid var(--ink)}
+.hint{background:var(--paperN);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink)}
+#diag{color:#b04a00}
+.knob{background:var(--orange);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.knob:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.ov{background:linear-gradient(180deg,var(--creamN) 0%,var(--creamN) 22%,#efe8da00 33%,#efe8da00 58%,var(--creamN) 70%,var(--creamN) 100%);color:var(--ink)}
+.title{color:var(--ink);text-shadow:4px 4px 0 var(--orange);transform:rotate(-2deg)}
+.tag{color:#3a3a3a}
+.tag b{background:var(--sun);border:2px solid var(--ink);padding:0 6px}
+.arcade{background:var(--orange);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink)}
+.arcade:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.arcade.alt{background:var(--mint);box-shadow:6px 6px 0 var(--ink)}
+.arcade.alt:active{box-shadow:2px 2px 0 var(--ink)}
+#sensorMsg{background:var(--sun);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.panel{background:var(--paperN);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink)}
+.panel h2{display:inline-block;color:var(--ink);background:var(--sun);border:2px solid var(--ink);padding:6px 8px 4px;border-radius:6px}
+.panel:nth-of-type(even) h2{background:var(--mint)}
+.note{color:#222}
+.small{color:#555}
+.seg{background:var(--creamN);border:3px solid var(--ink);box-shadow:none}
+.seg button{color:#444}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paperN);box-shadow:none}
+.row{border-top:2px solid var(--ink)}
+.sw{background:var(--creamN);border:3px solid var(--ink);box-shadow:none;width:64px;height:36px}
+.sw::after{top:3px;left:3px;width:24px;height:24px;background:var(--paperN);border:3px solid var(--ink);box-shadow:none}
+.sw[aria-checked=true]{background:var(--orange);box-shadow:none}
+.sw[aria-checked=true]::after{left:31px}
+.tl li{border-top:2px solid var(--ink)}
+.led{border:2px solid var(--ink);width:14px;height:14px;background:var(--creamN);box-shadow:none}
+.led.on{background:var(--orange);box-shadow:none}
+.tl .how{color:#555}
+.tl .p{color:var(--ink);background:var(--mint);border:2px solid var(--ink);padding:1px 6px;border-radius:6px}
+.ver{color:#555}
+#flash{background:radial-gradient(80% 60% at 50% 50%,transparent 40%,#ff3b1f55)}
+@media (prefers-reduced-motion:reduce){.lcd.alert .msg .v,#mult.bump{animation:none}#flash.on{animation:none}}
 </style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="flash"></div>
 <div id="app">
-  <div class="hud">
-    <div class="cell"><span class="lbl">PUNTOS</span><span class="num" id="score">0</span></div>
-    <div id="mult">x1</div>
-    <div class="cell r"><span class="lbl">RÉCORD</span><span class="num" id="best">0</span></div>
-    <div class="bar"><div id="combo"></div></div>
+  <div class="device">
+    <div class="lcd" id="lcd">
+      <div class="top">
+        <div><span class="lab">SCORE</span><span class="f num"><span class="g">8888888</span><span class="v" id="score">0</span></span></div>
+        <div class="c"><span class="lab">COMBO</span><span class="f num"><span class="g">88</span><span class="v" id="mult">1</span></span></div>
+        <div class="r"><span class="lab">BEST</span><span class="f num"><span class="g">8888888</span><span class="v" id="best">0</span></span></div>
+      </div>
+      <div class="msg"><span class="g">~~~~~~~~~~~~~~~</span><span class="v" id="pop">LISTO</span></div>
+      <div class="sub"><span id="pts"></span><span id="timer"></span></div>
+    </div>
   </div>
-  <div class="stage" id="stage">
-    <div id="pop"></div>
-    <div id="pts"></div>
-  </div>
+  <div class="stage" id="stage"></div>
   <div class="foot">
-    <div class="term"><div id="hint">Quieto, lánzalo girando, atrápalo con la pantalla arriba.</div><div id="diag"></div></div>
-    <button id="menuBtn">Menú</button>
+    <div class="hint"><div id="hint">Sujétalo quieto, lánzalo girando y atrápalo con la pantalla hacia arriba.</div><div id="diag"></div></div>
+    <button class="knob" id="menuBtn" aria-label="Menú">MENÚ</button>
   </div>
 </div>
 
 <div class="ov" id="menu">
   <div class="wrap">
-    <h1 class="logo">POCKET<span>FLIP</span></h1>
-    <svg class="strip" viewBox="0 0 48 4" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-      <rect width="48" height="4" fill="#0d0d0d"/>
-      <g fill="#e4ff1a"><rect x="0" y="0" width="2" height="4"/><rect x="4" y="0" width="2" height="4"/><rect x="8" y="0" width="2" height="4"/><rect x="12" y="0" width="2" height="4"/><rect x="16" y="0" width="2" height="4"/><rect x="20" y="0" width="2" height="4"/><rect x="24" y="0" width="2" height="4"/><rect x="28" y="0" width="2" height="4"/><rect x="32" y="0" width="2" height="4"/><rect x="36" y="0" width="2" height="4"/><rect x="40" y="0" width="2" height="4"/><rect x="44" y="0" width="2" height="4"/></g>
-    </svg>
-    <p class="sub">Tu móvil es la tabla. Tíralo. Gíralo. Atrápalo.</p>
-    <div class="box warn"><h2>! Encima de la cama</h2><div class="in">O del sofá. Lánzalo a poca altura con las dos manos debajo. El suelo no perdona y tu pantalla tampoco.</div></div>
-    <div class="btns">
-      <button id="playSensor">Lanzar el móvil</button>
-      <button id="playTouch">Modo gestos</button>
-    </div>
+    <h1 class="title">POCKETFLIP</h1>
+    <p class="tag">Tu móvil es <b>la tabla</b>.</p>
+    <div class="spacer" aria-hidden="true"></div>
+    <button class="arcade" id="playSensor">LANZAR EL MÓVIL</button>
+    <button class="arcade alt" id="playTouch">MODO GESTOS</button>
     <p id="sensorMsg" hidden></p>
-    <div class="box"><h2>Ajustes</h2><div class="in">
-      <div>Al atrapar, cuánto puede estar torcido:</div>
-      <div class="seg" id="diffSeg">
-        <button data-d="easy">Fácil</button><button data-d="normal">Normal</button><button data-d="pro">Pro</button>
-      </div>
-      <div class="row"><span>Sonido</span><button id="sndBtn"></button></div>
-      <div class="row"><span>Datos del sensor</span><button id="diagBtn"></button></div>
+    <div class="panel"><h2>CUIDADO</h2><p class="note">Juega encima de la cama o del sofá. Lánzalo a poca altura, con las dos manos debajo.</p></div>
+    <div class="panel"><h2>AJUSTES</h2>
+      <div>Al atrapar, cuánto puede estar torcido</div>
+      <div class="seg" id="diffSeg"><button data-d="easy">Fácil</button><button data-d="normal">Normal</button><button data-d="pro">Pro</button></div>
+      <div class="row"><span>Sonido</span><button class="sw" id="sndBtn" role="switch" aria-label="Sonido"></button></div>
+      <div class="row"><span>Datos del sensor</span><button class="sw" id="diagBtn" role="switch" aria-label="Datos del sensor"></button></div>
       <p class="small">El giroscopio se calibra solo con el móvil quieto: sujétalo quieto medio segundo antes de cada lanzamiento.</p>
-    </div></div>
-    <div class="box"><h2>Trucos</h2><ul class="tl" id="tricks"></ul></div>
-    <div class="box"><h2>Cómo va</h2><div class="in">
-      <p style="margin:0 0 10px">Móvil plano, pantalla arriba, la parte de arriba apuntando hacia delante: es la tabla vista desde arriba.</p>
-      <p style="margin:0 0 10px">KICKFLIP / HEELFLIP: gira sobre su eje largo, como un rodillo. SHOVE-IT: gira en plano, como una peonza. IMPOSSIBLE: vuelta de punta a cola. Combínalos.</p>
-      <p style="margin:0">Pantalla arriba al caer = truco y el multiplicador sube. 5 segundos para el siguiente o pierdes el combo.</p>
-    </div></div>
+    </div>
+    <div class="panel"><h2>TRUCOS</h2><ul class="tl" id="tricks"></ul></div>
+    <div class="panel"><h2>CÓMO VA</h2>
+      <p class="note" style="margin-bottom:8px">Móvil plano, pantalla arriba, con la parte de arriba apuntando hacia delante: es la tabla.</p>
+      <p class="note" style="margin-bottom:8px"><b>Kickflip / heelflip:</b> gira sobre el eje largo, como un rodillo. <b>Shove-it:</b> gira en plano, como una peonza. <b>Impossible:</b> de punta a cola. Combínalos.</p>
+      <p class="note">Si cae con la pantalla arriba, cuenta y el multiplicador sube. Tienes 5 segundos para el siguiente truco.</p>
+    </div>
     <p class="ver">VERSIÓN __APP_VERSION__</p>
   </div>
 </div>
 
-<script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 {
 const $ = id => document.getElementById(id);
 const TRICKS = [
@@ -165,10 +211,10 @@ const save = () => { try { localStorage.setItem('pocketflip', JSON.stringify(sto
 
 function renderMenu(){
   $('tricks').innerHTML = TRICKS.map(([id,name,how,p]) =>
-    `<li><span class="ck ${store.seen[id]?'':'no'}">${store.seen[id]?'[X]':'[ ]'}</span><b>${name}</b><span class="p">${p}</span><span class="how">${how}</span></li>`).join('');
+    `<li><span class="led ${store.seen[id]?'on':''}" title="${store.seen[id]?'Conseguido':'Pendiente'}"></span><b>${name}</b><span class="p">${p}</span><span class="how">${how}</span></li>`).join('');
   for (const b of $('diffSeg').children) b.setAttribute('aria-pressed', b.dataset.d === store.diff);
-  $('sndBtn').textContent = store.snd ? 'Sí' : 'No'; $('sndBtn').setAttribute('aria-pressed', store.snd);
-  $('diagBtn').textContent = store.diag ? 'Sí' : 'No'; $('diagBtn').setAttribute('aria-pressed', store.diag);
+  $('sndBtn').setAttribute('aria-checked', store.snd);
+  $('diagBtn').setAttribute('aria-checked', store.diag);
 }
 $('diffSeg').onclick = e => { const d = e.target.dataset && e.target.dataset.d; if (d){ store.diff = d; save(); renderMenu(); } };
 $('sndBtn').onclick = () => { store.snd = !store.snd; save(); renderMenu(); };
@@ -228,12 +274,12 @@ function classify(roll, spin, pitch, upz){
   return {clean, trick:T[id], extra, f, s, p, roll, spin, pitch};
 }
 
-const BAILS = ['¡Slam!', '¡Al suelo!', '¡Torcido!', '¡KO!'];
+const BAILS = ['SLAM', 'AL SUELO', 'TORCIDO', 'K.O.'];
 function landed(res, air){
   replay(res);
   if (!res.clean){
     mult = 1; comboEnd = 0;
-    show(BAILS[Math.floor(Math.random()*BAILS.length)], 'bail', 'Cayó torcido. Combo a la basura.');
+    show(BAILS[Math.floor(Math.random()*BAILS.length)], 'bail', 'COMBO PERDIDO');
     sfx('bail'); buzz([80,40,160]); shake = 6; burst(true);
     const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = 'on';
     return;
@@ -242,7 +288,7 @@ function landed(res, air){
   if (now > comboEnd) mult = 1;
   const pts = Math.round((res.trick.pts + res.extra + Math.min(air, 1200)/4) * mult);
   score += pts;
-  show(res.trick.name, '', `+${pts}${mult > 1 ? ` · x${mult}` : ''}${mult >= 5 ? ' · ¡brutal!' : ''}`);
+  show(res.trick.name, '', `+${pts}`);
   mult = Math.min(10, mult + 1); comboEnd = now + 5000;
   const m = $('mult'); m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 240);
   if (!store.seen[res.trick.id]) { store.seen[res.trick.id] = 1; renderMenu(); }
@@ -252,10 +298,12 @@ function landed(res, air){
 }
 
 let popT = 0;
+// LCD: message line + sub line; returns to an idle word after a moment
+function idle(word){ $('pop').textContent = word || (mode === 'touch' ? 'DESLIZA' : mode === 'sensor' ? 'LISTO' : 'POCKETFLIP'); }
 function show(text, cls, sub){
-  const p = $('pop'); p.textContent = text; p.className = ''; void p.offsetWidth; p.className = 'on ' + cls;
-  $('pts').textContent = sub; $('pts').className = 'on';
-  clearTimeout(popT); popT = setTimeout(() => { p.className = ''; $('pts').className = ''; }, 1700);
+  const l = $('lcd'); $('pop').textContent = text; $('pts').textContent = sub;
+  l.classList.remove('alert'); void l.offsetWidth; if (cls === 'bail') l.classList.add('alert');
+  clearTimeout(popT); popT = setTimeout(() => { idle(); $('pts').textContent = ''; l.classList.remove('alert'); }, 1900);
 }
 
 // ---------- motion tracking ----------
@@ -306,7 +354,7 @@ function sample(t, w, a, hasGyro){
         M.air = true; M.t0 = M.trig; M.roll = M.spin = M.pitch = 0; M.minG = 99; M.peakW = 0; M.calm = 0;
         let i = M.buf.length - 1; while (i > 0 && (M.buf[i-1].g < 7 || M.buf[i-1].wm > 60)) i--;
         for (; i < M.buf.length; i++){ const b = M.buf[i]; M.roll += b.wy*b.dt; M.pitch += b.wx*b.dt; M.spin += b.sr*b.dt; M.minG = Math.min(M.minG, b.g); M.t0 = Math.min(M.t0, b.t); }
-        M.buf = []; sfx('pop');
+        M.buf = []; sfx('pop'); clearTimeout(popT); idle('AIRE');
       }
     } else if (t - (M.trigOk || 0) > 50) M.trig = 0;
     return;
@@ -320,7 +368,7 @@ function sample(t, w, a, hasGyro){
     M.air = false; M.trig = 0;
     const flight = air - 60, upz = M.u[2];
     M.last = {air:Math.round(flight), roll:Math.round(M.roll), spin:Math.round(M.spin), pitch:Math.round(M.pitch), minG:M.minG.toFixed(1), peakW:Math.round(M.peakW), upz:upz.toFixed(2)};
-    if (air > 3000 || M.minG >= 6 || flight < 120) return; // hand wobble, not a throw
+    if (air > 3000 || M.minG >= 6 || flight < 120){ idle(); return; } // hand wobble, not a throw
     landed(classify(M.roll, M.spin, M.pitch, upz), flight);
   }
 }
@@ -391,191 +439,182 @@ stage.addEventListener('pointerup', e => {
   setTimeout(() => landed(classify(roll, spin, pitch, null), 450), 0);
 });
 
-// ---------- drawing: low-res canvas, fixed palette, ordered dithering ----------
-const PX = 4; // screen pixels per art pixel
-const cv = $('cv'), cx = cv.getContext('2d', {willReadFrequently:true});
-const PAL = [[13,13,13],[58,57,54],[110,107,102],[139,136,130],[172,168,160],[242,239,230],[255,45,31],[150,22,14],[228,255,26],[201,154,92],[122,85,48],[183,188,194]];
-const C = {ink:'#0d0d0d', dark:'#3a3936', mid:'#6e6b66', conc:'#8b8882', light:'#aca8a0', paper:'#f2efe6', red:'#ff2d1f', dred:'#96160e', acid:'#e4ff1a', wood:'#c99a5c', dwood:'#7a5530', steel:'#b7bcc2'};
-// nearest-colour lookup tables: full palette for the frame, greys + paint only for the concrete
-function makeLUT(allowed){
-  const L = new Uint8Array(32768);
-  for (let i = 0; i < 32768; i++){
-    const r = (i >> 10)*8 + 4, g = ((i >> 5) & 31)*8 + 4, b = (i & 31)*8 + 4;
-    let best = 0, bd = 1e9;
-    for (const k of allowed){ const p = PAL[k], dd = (p[0]-r)**2*.3 + (p[1]-g)**2*.59 + (p[2]-b)**2*.11; if (dd < bd){ bd = dd; best = k; } }
-    L[i] = best;
-  }
-  return L;
+// ---------- 3D scene ----------
+const DEG = Math.PI/180;
+const cv = $('cv');
+// without WebGL the game still runs: tricks, LCD and sound, just no 3D board
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch(e) { $('hint').textContent = 'Este móvil no puede mostrar 3D: el juego funciona igual, mira la pantalla LCD.'; }
+const scene = new THREE.Scene();
+if (renderer){
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
 }
-const LUT = makeLUT(PAL.map((_, k) => k)), BG_LUT = makeLUT([0,1,2,3,4,5,6,7,8]);
-const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => v/16 - .5);
-// amp 0 = flat posterize (moving things: hard shadows, solid ghosts); amp > 0 = ordered dither
-function quantize(ctx, W, H, lut, amp){
-  const img = ctx.getImageData(0, 0, W, H), p = img.data;
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4){
-    const o = BAYER[(y & 3)*4 + (x & 3)]*amp;
-    const r = Math.min(255, Math.max(0, p[i] + o)), g = Math.min(255, Math.max(0, p[i+1] + o)), b = Math.min(255, Math.max(0, p[i+2] + o));
-    const c = PAL[lut[(r >> 3) << 10 | (g >> 3) << 5 | (b >> 3)]];
-    p[i] = c[0]; p[i+1] = c[1]; p[i+2] = c[2]; p[i+3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-}
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+const key = new THREE.DirectionalLight(0xfff0dc, 2.6);
+key.position.set(-2.5, 9, 2.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, {left:-3.5, right:3.5, top:3.5, bottom:-3.5, near:1, far:20});
+key.shadow.radius = 5; key.shadow.bias = -.0006; scene.add(key);
+scene.add(new THREE.HemisphereLight(0xe4ecff, 0x3a3128, .55));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity:.3}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
 
-let bg = null, anim = null, shake = 0, parts = [], trail = [];
-let rnd = 7; const R = () => (rnd = (rnd*16807) % 2147483647) / 2147483647; // seeded: same concrete every time
-function replay(res){ anim = {t0:performance.now(), roll:res.roll || 0, spin:res.spin || 0, pitch:res.pitch || 0, bail:!res.clean}; trail = []; }
+// --- textures (drawn here, all original) ---
+function canvasTex(w, h, draw, repeat){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  return t;
+}
+const gripTex = canvasTex(256, 256, (x, w, h) => {
+  x.fillStyle = '#1a1a1c'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++){ const v = Math.random(); x.fillStyle = v < .5 ? '#2a2a2e' : v < .9 ? '#101012' : '#3a3a40'; x.fillRect(Math.random()*w, Math.random()*h, 1.4, 1.4); }
+}, true);
+gripTex.repeat.set(2.2, 2.2);
+function drawGraphic(x, w, h){
+  x.fillStyle = '#efe6d2'; x.fillRect(0, 0, w, h);
+  // retro sun with cut bands
+  const cy = h*.36, r = w*.36;
+  const g = x.createLinearGradient(0, cy - r, 0, cy + r); g.addColorStop(0, '#ffb25a'); g.addColorStop(1, '#ff5a1a');
+  x.fillStyle = g; x.beginPath(); x.arc(w/2, cy, r, 0, 7); x.fill();
+  x.fillStyle = '#efe6d2'; for (let i = 0; i < 6; i++){ const y = cy + r*(.1 + i*.15); x.fillRect(0, y, w, 3 + i*2.2); }
+  // graphite segment bars
+  x.fillStyle = '#2b2d32';
+  for (let i = 0; i < 9; i++){ const bh = 10 + (i % 3)*8; x.fillRect(w*.14, h*.62 + i*26, w*.72, bh); }
+  // name in segment type, running along the deck
+  x.save(); x.translate(w*.5, h*.5); x.rotate(-Math.PI/2);
+  x.fillStyle = '#2b2d32'; x.font = `${w*.2}px D14, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('POCKETFLIP', -h*.02, -w*.36, h*.8); x.restore();
+  // nose/tail wear
+  x.fillStyle = '#c9a06a';
+  for (let i = 0; i < 90; i++){ const top = Math.random() < .5; x.fillRect(Math.random()*w, top ? Math.random()*h*.05 : h - Math.random()*h*.05, 1 + Math.random()*3, 2 + Math.random()*10); }
+}
+const gfxTex = canvasTex(256, 1024, drawGraphic);
+if (document.fonts) document.fonts.load('40px D14').then(() => { drawGraphic(gfxTex.image.getContext('2d'), 256, 1024); gfxTex.needsUpdate = true; }).catch(() => {});
 
-function buildBG(W, H){
-  rnd = 7;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = C.conc; x.fillRect(0, 0, W, H);
-  // speckled aggregate, one art pixel each
-  for (let i = 0; i < W*H*.16; i++){ const v = R(); x.fillStyle = v < .45 ? C.mid : v < .9 ? C.light : C.dark; x.fillRect(Math.floor(R()*W), Math.floor(R()*H), 1, 1); }
-  // oil stains (dithered by the quantizer)
-  for (let i = 0; i < 3; i++){ const sx = R()*W, sy = R()*H, r = 10 + R()*22, s = x.createRadialGradient(sx, sy, 0, sx, sy, r); s.addColorStop(0, '#00000055'); s.addColorStop(1, '#0000'); x.fillStyle = s; x.fillRect(sx - r, sy - r, r*2, r*2); }
-  // slab joints: hard 2-pixel lines
-  for (const yy of [.3, .78]){ const y = Math.round(H*yy); x.fillStyle = C.dark; x.fillRect(0, y, W, 1); x.fillStyle = C.ink; x.fillRect(0, y + 1, W, 1); x.fillStyle = C.light; x.fillRect(0, y + 2, W, 1); }
-  // cracks: random pixel walks
-  const crack = (px, py, ang, len, br) => {
-    for (let i = 0; i < len; i++){
-      ang += (R() - .5)*.9; px += Math.cos(ang)*1.6; py += Math.sin(ang)*1.6;
-      x.fillStyle = C.ink; x.fillRect(Math.round(px), Math.round(py), 1, 1);
-      if (br && R() < .06) crack(px, py, ang + (R() - .5)*2.2, len/3, false);
-    }
-  };
-  for (let i = 0; i < 5; i++) crack(R()*W, R()*H, R()*6.3, 30 + R()*40, true);
-  // painted curb strip on the left, chipped
-  x.fillStyle = C.acid; x.fillRect(0, 0, 4, H);
-  x.fillStyle = C.conc; for (let i = 0; i < H*.5; i++) x.fillRect(Math.floor(R()*4), Math.floor(R()*H), 1 + Math.floor(R()*2), 1 + Math.floor(R()*3));
-  // stencil tag and arrow (original)
-  x.save(); x.translate(Math.round(W*.58), Math.round(H*.71));
-  x.fillStyle = C.dred; x.font = '700 16px Silk, monospace'; x.textAlign = 'center'; x.fillText('SK8 OR DIE', 0, 0); x.restore();
-  x.fillStyle = C.conc; for (let i = 0; i < 60; i++) x.fillRect(Math.floor(W*.2 + R()*W*.8), Math.floor(H*.67 + R()*H*.06), 1, 1); // chipped stencil
-  x.save(); x.globalAlpha = .7; x.fillStyle = C.ink;
-  const ax = Math.round(W*.12), ay = Math.round(H*.16);
-  for (let i = 0; i < 22; i++) x.fillRect(ax + i, ay - Math.round(Math.sin(i/22*Math.PI)*6), 2, 2);
-  for (let i = 0; i < 6; i++){ x.fillRect(ax + 22 - i, ay - i, 2, 2); x.fillRect(ax + 22 - i, ay + i, 2, 2); }
-  x.restore();
-  // hard frame vignette: darker blocks toward the edges (dithered)
-  const vg = x.createRadialGradient(W/2, H/2, Math.min(W, H)*.35, W/2, H/2, Math.max(W, H)*.72); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#00000080');
-  x.fillStyle = vg; x.fillRect(0, 0, W, H);
-  quantize(x, W, H, BG_LUT, 22); // dither the concrete once
-  return c;
-}
-let W = 1, H = 1;
-function size(){ W = Math.max(40, Math.ceil(cv.clientWidth/PX)); H = Math.max(80, Math.ceil(cv.clientHeight/PX)); cv.width = W; cv.height = H; cx.imageSmoothingEnabled = false; bg = buildBG(W, H); }
-const ro = new ResizeObserver(size); ro.observe(cv);
-if (document.fonts) document.fonts.ready.then(size);
+// --- materials ---
+const M3 = {
+  grip: new THREE.MeshStandardMaterial({map:gripTex, roughness:.96, metalness:0}),
+  wood: new THREE.MeshStandardMaterial({color:0xd8ad74, roughness:.6, metalness:0}),
+  gfx: new THREE.MeshStandardMaterial({map:gfxTex, roughness:.32, metalness:0, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}),
+  metal: new THREE.MeshStandardMaterial({color:0xc9ccd2, roughness:.26, metalness:1}),
+  dark: new THREE.MeshStandardMaterial({color:0x8a8e96, roughness:.35, metalness:1}),
+  wheel: new THREE.MeshStandardMaterial({color:0xefe6d2, roughness:.42, metalness:0}),
+  bush: new THREE.MeshStandardMaterial({color:0xff7a1a, roughness:.5, metalness:0})
+};
 
-// deck outline: a pixel-friendly capsule (square-ish nose and tail)
-function deckPath(w, h){
-  const r = w/2, k = r*.45; cx.beginPath();
-  cx.moveTo(-w/2, -h/2 + r); cx.lineTo(-w/2 + k, -h/2 + k*.35); cx.lineTo(-k*.6, -h/2); cx.lineTo(k*.6, -h/2); cx.lineTo(w/2 - k, -h/2 + k*.35); cx.lineTo(w/2, -h/2 + r);
-  cx.lineTo(w/2, h/2 - r); cx.lineTo(w/2 - k, h/2 - k*.35); cx.lineTo(k*.6, h/2); cx.lineTo(-k*.6, h/2); cx.lineTo(-w/2 + k, h/2 - k*.35); cx.lineTo(-w/2, h/2 - r); cx.closePath();
+// --- deck: outline -> extrude -> bend nose/tail and add concave ---
+const DW = .84, DL = 3.2, DT = .055, KICK = 1.02;
+function deckOutline(){
+  const r = DW/2, h = DL/2 - r, pts = [];
+  for (let y = -h; y <= h + 1e-6; y += .08) pts.push(new THREE.Vector2(-r, y));
+  for (let a = Math.PI; a >= 0; a -= Math.PI/20) pts.push(new THREE.Vector2(Math.cos(a)*r, h + Math.sin(a)*r));
+  for (let y = h; y >= -h - 1e-6; y -= .08) pts.push(new THREE.Vector2(r, y));
+  for (let a = 0; a >= -Math.PI; a -= Math.PI/20) pts.push(new THREE.Vector2(Math.cos(a)*r, -h + Math.sin(a)*r));
+  return new THREE.Shape(pts);
 }
-function drawTop(w, h){
-  deckPath(w, h); cx.fillStyle = '#161616'; cx.fill();
-  cx.save(); cx.clip();
-  rnd = 99;
-  for (let i = 0; i < w*h*.12; i++){ cx.fillStyle = R() > .5 ? C.dark : C.ink; cx.fillRect(Math.floor((R() - .5)*w), Math.floor((R() - .5)*h), 1, 1); }
-  // two cuts in the grip showing the wood
-  cx.fillStyle = C.wood;
-  for (const o of [-.06, .04]){ cx.save(); cx.translate(0, h*o); cx.rotate(-.35); cx.fillRect(-w, 0, w*2, Math.max(1, w*.07)); cx.restore(); }
-  cx.restore();
-  // bolts: 4 per truck, single pixels
-  cx.fillStyle = C.steel;
-  for (const sy of [-1, 1]) for (const dx of [-.18, .18]) for (const dy of [-.035, .035]) cx.fillRect(Math.round(dx*w) - .5, Math.round(sy*h*.3 + dy*h) - .5, 1.2, 1.2);
+const bendY = (x, z) => { const a = Math.abs(z); return (a > KICK ? (a - KICK)**2*.62 : 0) + x*x*.14; };
+function bend(geo){
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + bendY(p.getX(i), p.getZ(i)));
+  geo.computeVertexNormals();
 }
-function drawBottom(w, h){
-  deckPath(w, h); cx.fillStyle = C.red; cx.fill();
-  cx.save(); cx.clip();
-  // pixel checker band
-  cx.fillStyle = C.dred;
-  for (let yy = -h/2; yy < h/2; yy += 2) for (let xx = -w/2 + ((yy/2) & 1); xx < w/2; xx += 2) if (Math.abs(yy) > h*.28) cx.fillRect(xx, yy, 1, 1);
-  // stepped lightning bolt
-  cx.fillStyle = C.ink; cx.beginPath();
-  cx.moveTo(w*.18, -h*.4); cx.lineTo(-w*.28, h*.04); cx.lineTo(-w*.02, h*.04); cx.lineTo(-w*.2, h*.4); cx.lineTo(w*.3, -h*.08); cx.lineTo(w*.04, -h*.08); cx.lineTo(w*.24, -h*.4); cx.closePath(); cx.fill();
-  // name in pixel type
-  cx.save(); cx.rotate(-Math.PI/2); cx.fillStyle = C.paper; cx.font = '700 8px Silk, monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText('POCKETFLIP', 0, 0, h*.8); cx.restore();
-  // boardslide scrapes at nose and tail
-  rnd = 31; cx.fillStyle = C.wood;
-  for (const sy of [-1, 1]) for (let i = 0; i < 10; i++) cx.fillRect(Math.floor((R() - .5)*w), Math.floor(sy*(h*.5 - R()*h*.1)), 1, 1 + Math.floor(R()*3));
-  cx.restore();
-  // trucks + wheels as hard blocks
-  for (const sy of [-1, 1]){
-    const ty = Math.round(sy*h*.3);
-    cx.fillStyle = C.mid; cx.fillRect(-w*.2, ty - w*.12, w*.4, w*.24);
-    cx.fillStyle = C.steel; cx.fillRect(-w*.48, ty - w*.06, w*.96, w*.12);
-    for (const sx of [-1, 1]){ cx.fillStyle = C.paper; cx.fillRect(sx*w*.52 - w*.1, ty - w*.13, w*.2, w*.26); cx.fillStyle = C.light; cx.fillRect(sx*w*.52 - w*.1, ty + w*.04, w*.2, w*.09); }
+const shape = deckOutline();
+const deckGeo = new THREE.ExtrudeGeometry(shape, {depth:DT, bevelEnabled:true, bevelThickness:.012, bevelSize:.012, bevelSegments:2, curveSegments:1});
+deckGeo.rotateX(-Math.PI/2); deckGeo.translate(0, -DT/2, 0); bend(deckGeo);
+const gfxGeo = new THREE.ShapeGeometry(shape);
+gfxGeo.rotateX(Math.PI/2); gfxGeo.translate(0, -DT/2 - .016, 0);
+{ const p = gfxGeo.attributes.position, uv = gfxGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 1 - (p.getX(i) + DW/2)/DW, 1 - (p.getZ(i) + DL/2)/DL); }
+bend(gfxGeo);
+
+const board = new THREE.Group(); scene.add(board);
+const deck = new THREE.Mesh(deckGeo, [M3.grip, M3.wood]); deck.castShadow = true; board.add(deck);
+const gfx = new THREE.Mesh(gfxGeo, M3.gfx); board.add(gfx);
+// bolts on top
+const boltGeo = new THREE.CylinderGeometry(.018, .018, .01, 10);
+for (const tz of [-.98, .98]) for (const bx of [-.1, .1]) for (const bz of [-.08, .08]){
+  const b = new THREE.Mesh(boltGeo, M3.metal); b.position.set(bx, DT/2 + .016 + bendY(bx, tz + bz), tz + bz); board.add(b);
+}
+// trucks + wheels
+const cyl = (r, l, mat, seg = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); m.castShadow = true; return m; };
+for (const tz of [-.98, .98]){
+  const t = new THREE.Group(); t.position.set(0, -DT/2 - .012 + bendY(0, tz), tz);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.3, .03, .4), M3.dark); base.position.y = -.015; base.castShadow = true; t.add(base);
+  const bush = cyl(.06, .07, M3.bush, 16); bush.position.y = -.07; t.add(bush);
+  const hanger = cyl(.065, .56, M3.metal); hanger.rotation.z = Math.PI/2; hanger.position.y = -.14; t.add(hanger);
+  const axle = cyl(.022, .9, M3.dark, 12); axle.rotation.z = Math.PI/2; axle.position.y = -.15; t.add(axle);
+  for (const sx of [-1, 1]){
+    const wh = cyl(.15, .13, M3.wheel, 32); wh.rotation.z = Math.PI/2; wh.position.set(sx*.4, -.15, 0); t.add(wh);
+    const hub = cyl(.065, .135, M3.metal, 20); hub.rotation.z = Math.PI/2; hub.position.set(sx*.4, -.15, 0); t.add(hub);
   }
+  board.add(t);
 }
-function drawDeck(w, h, top, edge){
-  cx.save(); cx.translate(0, edge); deckPath(w, h); cx.fillStyle = C.dwood; cx.fill(); cx.restore();
-  if (top) drawTop(w, h); else drawBottom(w, h);
-  deckPath(w, h); cx.lineWidth = 1; cx.strokeStyle = C.ink; cx.stroke();
+const REST_Y = .15 + .15 + DT/2 + .012 + .015; // wheels touching the floor
+
+// camera framing: keep the board (also when turned sideways) inside the screen
+function size(){
+  const w = innerWidth, h = innerHeight; if (renderer) renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  const t = Math.tan(camera.fov*DEG/2), need = 4.1;
+  const d = Math.max(10, need/(2*t*Math.min(1, camera.aspect)), (DL + 1.4)/(2*t));
+  camera.position.set(0, d*.66, d*.75); camera.lookAt(0, .75, 0);
+  camera.updateProjectionMatrix();
 }
-function burst(bail){
-  for (let i = 0; i < (bail ? 28 : 16); i++){
-    const a = Math.random()*6.3, sp = (bail ? 1.6 : .9) + Math.random()*1.4, end = Math.random() < .5 ? -1 : 1;
-    parts.push({x:W/2 + (Math.random() - .5)*W*.15, y:H/2 + end*H*.25, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, s:1 + Math.floor(Math.random()*(bail ? 2 : 3)),
-      c: bail ? (Math.random() < .5 ? C.red : C.ink) : (Math.random() < .5 ? C.light : C.paper)});
-  }
+addEventListener('resize', size); size();
+
+// --- animation ---
+let anim = null, shake = 0, settle = null, baseSpin = 0;
+const qS = new THREE.Quaternion(), qR = new THREE.Quaternion(), qP = new THREE.Quaternion();
+const AX = {x:new THREE.Vector3(1, 0, 0), y:new THREE.Vector3(0, 1, 0), z:new THREE.Vector3(0, 0, 1)};
+function pose(q, roll, spin, pitch){ qS.setFromAxisAngle(AX.y, spin*DEG); qR.setFromAxisAngle(AX.z, roll*DEG); qP.setFromAxisAngle(AX.x, pitch*DEG); return q.copy(qS).multiply(qR).multiply(qP); }
+function replay(res){
+  // clean tricks finish exactly square; bails finish where the phone really ended up
+  const end = res.clean
+    ? {roll:Math.round((res.roll || 0)/360)*360, spin:Math.round((res.spin || 0)/180)*180, pitch:Math.round((res.pitch || 0)/360)*360}
+    : {roll:res.roll || 0, spin:res.spin || 0, pitch:res.pitch || 0};
+  anim = {t0:performance.now(), end, bail:!res.clean, from:board.quaternion.clone()};
+  settle = null;
 }
+function burst(bail){ shake = bail ? .22 : .06; }
 const ease = t => 1 - Math.pow(1 - t, 3);
-function boardAt(now){
-  let roll = 0, spin = 0, pitch = 0, lift = 0, tilt = 0;
-  // idle: snaps between two poses, like a 2-frame sprite
-  const idle = Math.floor(now/500) % 2 ? .03 : 0;
-  if (anim){
-    // quantize the animation to ~12 fps for a sprite feel
-    const tq = Math.floor((now - anim.t0)/83)*83;
-    const t = Math.min(1, tq/700), e = ease(t);
-    roll = anim.roll*e*Math.PI/180; spin = anim.spin*e*Math.PI/180; pitch = anim.pitch*e*Math.PI/180;
-    lift = Math.sin(Math.PI*t);
-    if (anim.bail && t === 1) tilt = .42;
-    return {roll, spin, pitch, lift, tilt, idle:0};
-  }
-  return {roll, spin, pitch, lift, tilt, idle};
-}
-function placeBoard(b, ox, oy){
-  cx.setTransform(1, 0, 0, 1, Math.round(W/2 + ox), Math.round(H*.5 - b.lift*8 + oy));
-  cx.rotate(b.spin + b.idle + b.tilt);
-  const sx = Math.cos(b.roll), sy = Math.cos(b.pitch), sc = 1 + b.lift*.25;
-  cx.scale(sc*(Math.abs(sx) < .08 ? .08*Math.sign(sx || 1) : sx), sc*(Math.abs(sy) < .08 ? .08*Math.sign(sy || 1) : sy));
-  return {top: sx*sy >= 0, mx: sx < 0 ? -1 : 1, my: sy < 0 ? -1 : 1};
-}
+const tmpQ = new THREE.Quaternion(), restQ = new THREE.Quaternion();
+let menuSpin = 0, last = performance.now();
 function frame(now){
-  const ox = Math.round((Math.random() - .5)*shake), oy = Math.round((Math.random() - .5)*shake); shake *= .82; if (shake < .5) shake = 0;
-  cx.setTransform(1, 0, 0, 1, 0, 0);
-  if (bg) cx.drawImage(bg, ox, oy); else { cx.fillStyle = C.conc; cx.fillRect(0, 0, W, H); }
-  const h = Math.round(Math.min(H*.52, W*1.15)), w = Math.round(h*.28);
-  const b = boardAt(now);
-  // hard drop shadow
-  cx.setTransform(1, 0, 0, 1, Math.round(W/2 + b.lift*6 + ox + 3), Math.round(H*.5 + b.lift*10 + oy + 4));
-  cx.rotate(b.spin + b.idle + b.tilt); cx.globalAlpha = .5 - b.lift*.2; cx.fillStyle = C.ink;
-  cx.scale(Math.max(.2, Math.abs(Math.cos(b.roll))), Math.max(.2, Math.abs(Math.cos(b.pitch))));
-  deckPath(w, h); cx.fill(); cx.globalAlpha = 1;
-  // ghost frames while in the air
-  if (anim && b.lift > .05){ if (!trail.length || trail[trail.length - 1].roll !== b.roll || trail[trail.length - 1].spin !== b.spin) trail.push(b); if (trail.length > 4) trail.shift(); }
-  else trail = [];
-  // solid afterimages, oldest lightest
-  trail.slice(0, -1).forEach((tb, i, arr) => { placeBoard(tb, ox, oy); deckPath(w, h); cx.fillStyle = [C.light, C.mid, C.dark][i + 3 - arr.length] || C.dark; cx.fill(); });
-  cx.globalAlpha = 1;
-  const pl = placeBoard(b, ox, oy);
-  cx.scale(pl.mx, pl.my); // undo the mirror so the graphics read the right way
-  drawDeck(w, h, pl.top, (Math.max(1, 2*Math.abs(Math.sin(b.roll)) + 1))*pl.my);
-  if (anim && now - anim.t0 > (anim.bail ? 1700 : 950)) anim = null;
-  // particles: square chips
-  cx.setTransform(1, 0, 0, 1, 0, 0);
-  parts = parts.filter(p => (p.life -= .035) > 0);
-  for (const p of parts){ p.x += p.vx; p.y += p.vy; p.vx *= .93; p.vy *= .93; cx.fillStyle = p.c; cx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
-  quantize(cx, W, H, LUT, 0);
-  // HUD timers
+  const dt = Math.min(.05, (now - last)/1000); last = now;
+  if (anim){
+    const t = Math.min(1, (now - anim.t0)/720), e = ease(t);
+    pose(board.quaternion, anim.end.roll*e, baseSpin + anim.end.spin*e, anim.end.pitch*e);
+    let y = REST_Y + Math.sin(Math.PI*t)*1.3;
+    if (anim.bail && t === 1){
+      // lie where it fell: upside down sits on the grip
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(board.quaternion).y;
+      y = up < 0 ? DT/2 + .03 : REST_Y*(.4 + .6*Math.max(0, up));
+      if (now - anim.t0 > 1700){ settle = {t0:now, from:board.quaternion.clone(), y}; anim = null; }
+    } else if (t === 1 && !anim.bail){ baseSpin = (baseSpin + anim.end.spin) % 360; pose(board.quaternion, 0, baseSpin, 0); anim = null; }
+    board.position.y = y;
+  } else if (settle){
+    // hop back onto the wheels
+    const t = Math.min(1, (now - settle.t0)/420), e = ease(t);
+    tmpQ.copy(settle.from).slerp(restQ.identity(), e); board.quaternion.copy(tmpQ);
+    board.position.y = settle.y + (REST_Y - settle.y)*e + Math.sin(Math.PI*t)*.5;
+    if (t === 1){ settle = null; baseSpin = 0; }
+  } else if (!mode){
+    baseSpin = 0; menuSpin += dt*.5; pose(board.quaternion, Math.sin(menuSpin*.7)*18, menuSpin/DEG, -12); board.position.y = REST_Y + .9 + Math.sin(menuSpin*1.3)*.08;
+  } else {
+    board.position.y += (REST_Y - board.position.y)*.2;
+  }
+  // camera shake
+  const sx = (Math.random() - .5)*shake, sz = (Math.random() - .5)*shake; shake *= .85;
+  camera.position.x = sx; camera.lookAt(sx*.5, .75, sz*.5);
+  if (renderer) renderer.render(scene, camera);
+  // LCD combo timer
   const left = Math.max(0, comboEnd - performance.now());
-  $('combo').style.width = (Math.ceil(left/5000*12)/12*100) + '%'; // steps, not smooth
+  $('timer').textContent = left ? (left/1000).toFixed(1) : '';
   if (!left && mult > 1) mult = 1;
-  $('mult').textContent = 'x' + mult;
+  $('mult').textContent = mult;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -585,17 +624,19 @@ function begin(m){
   mode = m; $('menu').hidden = true; $('sensorMsg').hidden = true;
   score = 0; mult = 1; comboEnd = 0; $('score').textContent = 0;
   $('hint').textContent = m === 'sensor'
-    ? 'Quieto medio segundo, lánzalo girando, atrápalo con la pantalla arriba.'
-    : 'Desliza: ← kickflip · → heelflip · ↑ ollie · ↓ shove-it · diagonales = combos · largo = doble';
+    ? 'Sujétalo quieto medio segundo, lánzalo girando y atrápalo con la pantalla hacia arriba.'
+    : 'Desliza: ← kickflip · → heelflip · ↑ ollie · ↓ shove-it · diagonales = combos · largo = doble.';
+  idle();
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch(e) {}
   sfx('pop');
 }
 $('playSensor').onclick = startSensor;
 $('playTouch').onclick = () => begin('touch');
-$('menuBtn').onclick = () => { mode = null; renderMenu(); $('menu').hidden = false; };
+$('menuBtn').onclick = () => { mode = null; renderMenu(); $('menu').hidden = false; idle(); };
 renderMenu();
 }
 </script>
 </body>
 </html>
+
 
