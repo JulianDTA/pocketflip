@@ -3,156 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#1c1b19">
+<meta name="theme-color" content="#0d0d0d">
 <title>PocketFlip</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: skatepark at golden hour, loud but tidy
-   IDEA: the phone is the deck; the screen shows the deck you just flipped
-   PICTURE: a big original skateboard (griptape top, painted wood bottom) replaying your trick
-   COLOUR and TYPE: poured concrete, griptape black, hot coral accent, teal graphic; Bungee + Barlow
-   LAYOUT: HUD strip on top, deck centre, trick name pops over it, controls at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#d8d4cb,#1c1b19);--bg2:light-dark(#c9c4b8,#26241f);--ink:light-dark(#191816,#f1ede4);--soft:light-dark(#57534b,#b3ad9f);--hot:#ff4f2e;--teal:#16a39a;--card:light-dark(#efece5,#2c2a25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: raw street skate, xerox zine, spray paint on concrete; loud, scuffed, never cute
+   IDEA: the phone is the deck; the screen is the concrete it lands on
+   PICTURE: a beat-up original deck (grip with cuts, scraped painted bottom) on cracked concrete with tags
+   COLOUR and TYPE: concrete grey, ink black, xerox paper, blood red, acid sticker yellow; Rubik Spray Paint, Permanent Marker, Archivo Black, Barlow Condensed
+   LAYOUT: full-bleed concrete stage, HUD stickers on top, trick name stamped over the deck, tape label controls below */
+@font-face{font-family:Spray;src:url(fonts/spray.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Marker;src:url(fonts/marker.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Block;src:url(fonts/archivo-black.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Cond;src:url(fonts/barlow-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Cond;src:url(fonts/barlow-600.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{color-scheme:dark;--ink:#0d0d0d;--paper:#f2efe6;--red:#ff2d1f;--acid:#e4ff1a;--conc:#8b8882;--soft:#bdb8ad;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 45%,var(--bg) 0 55%,var(--bg2));color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-h1,h2,.big{font-family:Bungee,Impact,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 16px 6px}
-.hud .lbl{font-size:13px;color:var(--soft);display:block}
-.hud .val{font-family:Bungee,Impact,sans-serif;font-size:26px;line-height:1}
-.hud .r{text-align:right}
-#mult{font-family:Bungee,Impact,sans-serif;font-size:30px;color:var(--hot);text-align:center}
-.bar{grid-column:1/-1;height:8px;border-radius:4px;background:light-dark(#0002,#fff2);overflow:hidden}
-#combo{height:100%;width:0;background:var(--hot);border-radius:4px}
-.stage{position:relative}
-#cv{position:absolute;inset:0;width:100%;height:100%}
-#pop{position:absolute;left:0;right:0;top:12%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:clamp(30px,10vw,52px);color:var(--ink);text-shadow:3px 3px 0 var(--hot);opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;padding:0 12px;text-wrap:balance}
-#pop.on{opacity:1;transform:scale(1)}
-#pop.bail{text-shadow:3px 3px 0 #000;color:var(--hot)}
-#pts{position:absolute;left:50%;transform:translateX(-50%);top:calc(12% + 72px);max-width:90%;text-align:center;font-weight:700;font-size:20px;opacity:0;transition:opacity .2s;background:var(--ink);color:var(--bg);padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+body{margin:0;background:#2a2927;color:var(--paper);font:17px/1.45 Cond,'Barlow Condensed','Arial Narrow',system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2{margin:0;font-weight:400}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#flash{position:fixed;inset:0;background:var(--red);mix-blend-mode:multiply;opacity:0;pointer-events:none}
+#flash.on{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+#app>*{pointer-events:auto}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;padding:12px 14px 4px}
+.lbl{font:15px Marker,cursive;color:var(--paper);display:block;text-shadow:2px 2px 0 var(--ink)}
+.num{font:34px/1 Block,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink)}
+.r{text-align:right}
+#mult{font:28px/1 Block,Impact,sans-serif;background:var(--acid);color:var(--ink);padding:8px 12px 6px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg);margin-top:4px;transition:transform .15s}
+#mult.bump{transform:rotate(4deg) scale(1.25)}
+.tape{grid-column:1/-1;height:14px;border:2px solid var(--ink);background:#0006;overflow:hidden;margin-top:6px}
+#combo{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--acid) 0 10px,var(--ink) 10px 20px)}
+.stage{position:relative;pointer-events:auto}
+#pop{position:absolute;left:0;right:0;top:9%;text-align:center;font:clamp(40px,13vw,68px)/1 Spray,Block,Impact,sans-serif;color:#fff;text-shadow:4px 4px 0 var(--red),7px 7px 0 var(--ink);opacity:0;pointer-events:none;padding:0 10px;text-wrap:balance;transform:rotate(-5deg)}
+#pop.on{animation:stamp .35s cubic-bezier(.2,1.8,.4,1) forwards}
+#pop.bail{color:var(--red);text-shadow:4px 4px 0 var(--ink)}
+@keyframes stamp{0%{opacity:0;transform:rotate(-14deg) scale(1.9)}100%{opacity:1;transform:rotate(-5deg) scale(1)}}
+#pts{position:absolute;left:50%;top:calc(9% + 88px);transform:translateX(-50%) rotate(3deg);font:20px Marker,cursive;background:var(--paper);color:var(--ink);padding:4px 14px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;max-width:94%}
 #pts.on{opacity:1}
-.foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px 14px}
-#hint{color:var(--soft);font-size:15px}
-#diag{color:var(--soft);font-size:13px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
-button{font:700 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-button.main{background:var(--hot);border-color:var(--hot);color:#fff}
-button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.ov{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);touch-action:pan-y}
+.foot{display:flex;gap:10px;align-items:flex-end;padding:8px 14px 14px}
+.foot .txt{flex:1}
+#hint{font:16px/1.3 Marker,cursive;color:var(--paper);text-shadow:2px 2px 0 var(--ink)}
+#diag{font:13px/1.3 Cond,sans-serif;color:var(--paper);background:#0009;padding:3px 6px;margin-top:6px;font-variant-numeric:tabular-nums;display:inline-block}
+#diag:empty{display:none}
+button{font:19px Block,Impact,sans-serif;min-height:48px;padding:0 18px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--ink);cursor:pointer;text-transform:uppercase}
+button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+#menuBtn{transform:rotate(2deg);background:var(--acid)}
+/* menu: photocopied zine */
+.ov{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;background:var(--grain),radial-gradient(circle,#ffffff14 1px,transparent 1.4px) 0 0/7px 7px,#111;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 30px)}
 .ov[hidden]{display:none}
-.wrap{max-width:520px;margin:0 auto;display:grid;gap:18px}
-.logo{font-size:clamp(40px,13vw,64px);color:var(--ink);text-shadow:4px 4px 0 var(--hot)}
-.sub{font-size:18px;color:var(--soft);margin:-6px 0 0}
-.warn{background:var(--card);border-left:6px solid var(--hot);border-radius:10px;padding:12px 14px}
-.btns{display:grid;gap:10px}
-.btns button{min-height:54px;font-size:18px}
-.card{background:var(--card);border-radius:14px;padding:14px 16px}
-.card h2{font-size:20px;margin-bottom:8px}
-.tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.tl li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:baseline}
-.tl .how{color:var(--soft);font-size:14px;grid-column:2/-1}
-.tl .p{font-weight:700;white-space:nowrap}
-.ok{color:var(--teal);font-weight:700}
-.no{color:var(--soft)}
-#mini{position:absolute;right:14px;bottom:8px;width:52px;height:52px;opacity:.6}
-@media (prefers-reduced-motion:reduce){#pop{transition:opacity .15s}}
+.wrap{max-width:520px;margin:0 auto;display:grid;gap:22px}
+.logo{position:relative;font:clamp(58px,19vw,98px)/.85 Spray,Block,Impact,sans-serif;color:var(--acid);transform:rotate(-4deg);text-shadow:5px 5px 0 var(--red);margin-top:6px}
+.logo span{display:block;color:#fff;margin-left:.5em}
+.drips{display:block;width:70%;height:44px;margin:-8px 0 0 18%}
+.sub{font:20px/1.3 Marker,cursive;color:var(--paper);margin:0;transform:rotate(-1deg)}
+.note{position:relative;background:var(--paper);color:var(--ink);padding:16px 16px 14px;transform:rotate(1.2deg);box-shadow:5px 6px 0 #000a;font-size:18px}
+.note::before{content:"";position:absolute;top:-12px;left:38%;width:90px;height:24px;background:#e8e2c8cc;transform:rotate(-4deg);box-shadow:0 1px 2px #0004}
+.note b{font:20px Marker,cursive;color:var(--red);display:block}
+.btns{display:grid;gap:16px}
+.btns button{min-height:62px;font-size:22px}
+#playSensor{background:var(--red);color:#fff;transform:rotate(-1.5deg)}
+#playTouch{transform:rotate(1deg)}
+#sensorMsg{font:18px Marker,cursive;color:var(--acid);margin:0}
+.card{background:var(--paper);color:var(--ink);padding:16px;box-shadow:5px 6px 0 #000a;background-image:var(--grain)}
+.card h2{font:30px/1 Spray,Block,sans-serif;color:var(--ink);margin-bottom:12px}
+.card:nth-of-type(odd){transform:rotate(-.6deg)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tl li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;border-bottom:1px dashed #0004;padding-bottom:6px}
+.tl b{font:18px Block,sans-serif;text-transform:uppercase}
+.tl .how{grid-column:2/-1;font-size:16px;color:#3a3833}
+.tl .p{font:18px Marker,cursive;white-space:nowrap}
+.ck{font:24px/1 Marker,cursive;color:var(--red)}
+.ck.no{color:#0003}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.seg button{font-size:16px;padding:0 6px;box-shadow:3px 3px 0 var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--acid)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #0004;font-size:18px}
+.row button{min-height:44px;font-size:15px;min-width:92px;box-shadow:3px 3px 0 var(--ink)}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--acid)}
+.small{font-size:16px;color:#3a3833;margin:4px 0 0}
+.ver{font:16px Marker,cursive;color:var(--soft);text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){#pop.on{animation:none;opacity:1}#flash.on{animation:none}}
 </style>
 </head>
 <body>
+<canvas id="cv"></canvas>
+<div id="flash"></div>
 <div id="app">
   <div class="hud">
-    <div><span class="lbl">Puntos</span><span class="val" id="score">0</span></div>
+    <div><span class="lbl">puntos</span><span class="num" id="score">0</span></div>
     <div id="mult">x1</div>
-    <div class="r"><span class="lbl">Récord</span><span class="val" id="best">0</span></div>
-    <div class="bar"><div id="combo"></div></div>
+    <div class="r"><span class="lbl">récord</span><span class="num" id="best">0</span></div>
+    <div class="tape"><div id="combo"></div></div>
   </div>
   <div class="stage" id="stage">
-    <canvas id="cv"></canvas>
     <div id="pop"></div>
     <div id="pts"></div>
   </div>
   <div class="foot">
-    <div style="flex:1"><div id="hint">Lanza el móvil girándolo y atrápalo con la pantalla hacia arriba.</div><div id="diag"></div></div>
-    <button id="menuBtn" aria-label="Menú">Menú</button>
+    <div class="txt"><div id="hint">Lánzalo girando. Atrápalo con la pantalla arriba.</div><div id="diag"></div></div>
+    <button id="menuBtn">Menú</button>
   </div>
 </div>
 
 <div class="ov" id="menu">
   <div class="wrap">
-    <h1 class="logo">PocketFlip</h1>
-    <p class="sub">Tu móvil es la tabla. Gíralo en el aire, atrápalo y encadena trucos.</p>
-    <div class="warn"><b>Juega encima de la cama o del sofá.</b> Lanza el móvil a poca altura, con las dos manos debajo. Si se cae, no es culpa del juego.</div>
-    <div class="btns">
-      <button class="main" id="playSensor">Jugar con sensores</button>
-      <button id="playTouch">Jugar con gestos (sin lanzar el móvil)</button>
+    <div>
+      <h1 class="logo">Pocket<span>Flip</span></h1>
+      <svg class="drips" viewBox="0 0 300 44" aria-hidden="true"><g fill="#ff2d1f"><rect x="12" y="0" width="7" height="30" rx="3.5"/><rect x="58" y="0" width="5" height="18" rx="2.5"/><rect x="104" y="0" width="8" height="42" rx="4"/><rect x="171" y="0" width="5" height="24" rx="2.5"/><rect x="226" y="0" width="7" height="36" rx="3.5"/><rect x="272" y="0" width="4" height="14" rx="2"/></g></svg>
     </div>
-    <p id="sensorMsg" class="no" hidden></p>
+    <p class="sub">Tu móvil es la tabla. Tíralo, gíralo, atrápalo. Sin excusas.</p>
+    <div class="note"><b>Encima de la cama o del sofá.</b>Lánzalo a poca altura con las dos manos debajo. El suelo no perdona y tu pantalla tampoco.</div>
+    <div class="btns">
+      <button id="playSensor">Lanzar el móvil</button>
+      <button id="playTouch">Modo gestos (sin lanzar)</button>
+    </div>
+    <p id="sensorMsg" hidden></p>
+    <div class="card">
+      <h2>Ajustes</h2>
+      <div>Al atrapar, cuánto puede estar torcido:</div>
+      <div class="seg" id="diffSeg">
+        <button data-d="easy">Fácil</button><button data-d="normal">Normal</button><button data-d="pro">Pro</button>
+      </div>
+      <div class="row"><span>Sonido</span><button id="sndBtn"></button></div>
+      <div class="row"><span>Datos del sensor en pantalla</span><button id="diagBtn"></button></div>
+      <p class="small">El giroscopio se calibra solo cuando el móvil está quieto. Antes de cada lanzamiento, sujétalo quieto medio segundo.</p>
+    </div>
     <div class="card">
       <h2>Trucos</h2>
       <ul class="tl" id="tricks"></ul>
     </div>
     <div class="card">
-      <h2>Cómo funciona</h2>
-      <p style="margin:0 0 8px">Sujeta el móvil plano, con la pantalla hacia arriba y la parte de arriba del móvil apuntando hacia delante, como una tabla vista desde arriba. Para un kickflip, hazlo girar sobre su eje largo (como un rodillo); para un shove-it, hazlo girar en plano como una peonza. Al lanzarlo, el juego detecta la caída libre y mide cuánto gira sobre cada eje hasta que lo atrapas. Si aterriza con la pantalla hacia arriba, el truco cuenta y el multiplicador sube. Tienes 5 segundos para hacer el siguiente truco antes de perder el combo.</p>
+      <h2>Cómo va</h2>
+      <p style="margin:0 0 8px">Sujeta el móvil plano, pantalla arriba, con la parte de arriba apuntando hacia delante: es la tabla vista desde arriba.</p>
+      <p style="margin:0 0 8px"><b>Kickflip / heelflip:</b> que gire sobre su eje largo, como un rodillo. <b>Shove-it:</b> que gire en plano, como una peonza. <b>Impossible:</b> que dé la vuelta de punta a cola. Combínalos para los trucos gordos.</p>
+      <p style="margin:0">Si cae con la pantalla arriba, cuenta y el multiplicador sube. Tienes 5 segundos para el siguiente truco o pierdes el combo.</p>
     </div>
-    <p class="no" style="margin:0;text-align:center">Versión __APP_VERSION__</p>
+    <p class="ver">Versión __APP_VERSION__</p>
   </div>
 </div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
-// Trick catalogue: id, name, how-to, base points
 const TRICKS = [
   ['ollie','Ollie','Lánzalo recto, sin girar',50],
   ['kick','Kickflip','Una vuelta sobre el eje largo',150],
   ['heel','Heelflip','Una vuelta sobre el eje largo, al otro lado',150],
   ['dkick','Doble Kickflip','Dos vueltas sobre el eje largo',350],
-  ['shove','Pop Shove-it','Medio giro en plano, como una peonza',120],
+  ['shove','Pop Shove-it','Medio giro en plano',120],
   ['shove360','360 Shove-it','Giro completo en plano',260],
   ['varial','Varial Kickflip','Una vuelta + medio giro en plano',320],
   ['tre','360 Flip','Una vuelta + giro completo en plano',550],
   ['imp','Impossible','Una vuelta de punta a cola',250],
-  ['ghost','Ghost Flip','Vuelta de punta a cola + vuelta sobre el eje largo',600]
+  ['ghost','Ghost Flip','De punta a cola + sobre el eje largo',600]
 ];
-const T = Object.fromEntries(TRICKS.map(t => [t[0], {id:t[0], name:t[1], how:t[2], pts:t[3]}]));
+const T = Object.fromEntries(TRICKS.map(t => [t[0], {id:t[0], name:t[1], pts:t[3]}]));
+const DIFF = {easy:{up:.2, rs:80}, normal:{up:.5, rs:60}, pro:{up:.8, rs:40}};
 let store = {};
 try { store = JSON.parse(localStorage.getItem('pocketflip') || '{}'); } catch(e) {}
 store.best = store.best || 0; store.seen = store.seen || {};
+store.diff = DIFF[store.diff] ? store.diff : 'normal';
+if (store.snd == null) store.snd = true;
+if (store.diag == null) store.diag = true;
 const save = () => { try { localStorage.setItem('pocketflip', JSON.stringify(store)); } catch(e) {} };
 
-function renderTricks(){
+function renderMenu(){
   $('tricks').innerHTML = TRICKS.map(([id,name,how,p]) =>
-    `<li><span class="${store.seen[id]?'ok':'no'}">${store.seen[id]?'✓':'·'}</span><b>${name}</b><span class="p">${p}</span><span class="how">${how}</span></li>`).join('');
+    `<li><span class="ck ${store.seen[id]?'':'no'}">${store.seen[id]?'✓':'✗'}</span><b>${name}</b><span class="p">${p}</span><span class="how">${how}</span></li>`).join('');
+  for (const b of $('diffSeg').children) b.setAttribute('aria-pressed', b.dataset.d === store.diff);
+  $('sndBtn').textContent = store.snd ? 'Sí' : 'No'; $('sndBtn').setAttribute('aria-pressed', store.snd);
+  $('diagBtn').textContent = store.diag ? 'Sí' : 'No'; $('diagBtn').setAttribute('aria-pressed', store.diag);
 }
+$('diffSeg').onclick = e => { const d = e.target.dataset && e.target.dataset.d; if (d){ store.diff = d; save(); renderMenu(); } };
+$('sndBtn').onclick = () => { store.snd = !store.snd; save(); renderMenu(); };
+$('diagBtn').onclick = () => { store.diag = !store.diag; save(); renderMenu(); };
 
-// ---------- game state ----------
 let score = 0, mult = 1, comboEnd = 0, mode = null;
 $('best').textContent = store.best;
 
-// ---------- audio ----------
+// ---------- sound: synthesized wood, urethane and concrete ----------
 let ac = null;
+function noise(t, len, type, freq, gain, decay){
+  const buf = ac.createBuffer(1, Math.max(1, ac.sampleRate*len), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, decay);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = gain;
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
+function thump(t, freq, len, gain){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(freq*1.8, t); o.frequency.exponentialRampToValueAtTime(freq, t + len);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
 function sfx(kind){
+  if (!store.snd) return;
   try{
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const t = ac.currentTime, len = kind === 'land' ? .12 : kind === 'bail' ? .35 : .06;
-    const buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, kind === 'bail' ? 1.5 : 4);
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = kind === 'pop' ? 3000 : kind === 'bail' ? 600 : 1400;
-    g.gain.value = .6; src.connect(f).connect(g).connect(ac.destination); src.start(t);
+    const t = ac.currentTime;
+    if (kind === 'pop'){ noise(t, .04, 'highpass', 1800, .9, 3); thump(t, 85, .09, .8); }
+    if (kind === 'land'){ noise(t, .03, 'bandpass', 2200, 1.2, 4); noise(t + .028, .05, 'bandpass', 1500, 1, 4); thump(t + .02, 60, .12, 1); }
+    if (kind === 'bail'){ for (let i = 0; i < 5; i++) noise(t + i*.06 + Math.random()*.03, .04, 'bandpass', 1200 + Math.random()*1500, .9, 4); noise(t, .45, 'lowpass', 500, .7, 1.4); thump(t, 50, .2, 1); }
   }catch(e){}
 }
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e) {} };
 
 // ---------- trick classification ----------
-// roll = rotation about the phone's long axis (y), spin = flat rotation (z), pitch = end over end (x); degrees
-function classify(roll, spin, pitch){
+// roll: about the long axis; spin: about world vertical; pitch: end over end (degrees).
+// upz: final "screen up" score from the tracked orientation (1 = perfectly flat, screen up).
+function classify(roll, spin, pitch, upz){
+  const D = DIFF[store.diff];
   const f = Math.round(roll/360), s = Math.round(spin/180), p = Math.round(pitch/360);
-  const rr = Math.abs(roll - f*360), rs = Math.abs(spin - s*180), rp = Math.abs(pitch - p*360);
-  const clean = rr < 90 && rp < 90 && rs < 70;
+  const rs = Math.abs(spin - s*180);
+  const flat = upz != null ? upz > D.up : (Math.abs(roll - f*360) < 90 && Math.abs(pitch - p*360) < 90);
+  const clean = flat && rs < D.rs;
   const F = Math.abs(f), S = Math.abs(s), P = Math.abs(p);
   let id;
   if (P >= 1 && F >= 1) id = 'ghost';
@@ -164,226 +232,353 @@ function classify(roll, spin, pitch){
   else if (S >= 2) id = 'shove360';
   else if (S === 1) id = 'shove';
   else id = 'ollie';
-  // extra rotations beyond the named trick add points
   const extra = Math.max(0, F-2)*200 + Math.max(0, S-2)*120 + Math.max(0, P-1)*250;
-  return {clean, trick:T[id], extra, f, s, p};
+  return {clean, trick:T[id], extra, f, s, p, roll, spin, pitch};
 }
 
+const BAILS = ['¡Slam!', '¡Al suelo!', '¡Torcido!', '¡KO!'];
 function landed(res, air){
   replay(res);
   if (!res.clean){
     mult = 1; comboEnd = 0;
-    show('¡Caída!', 'bail', 'Aterrizó torcido. Combo perdido.');
-    sfx('bail'); buzz([60,40,120]);
+    show(BAILS[Math.floor(Math.random()*BAILS.length)], 'bail', 'Cayó torcido. Combo a la basura.');
+    sfx('bail'); buzz([80,40,160]); shake = 22; burst(true);
+    const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = 'on';
     return;
   }
   const now = performance.now();
   if (now > comboEnd) mult = 1;
   const pts = Math.round((res.trick.pts + res.extra + Math.min(air, 1200)/4) * mult);
   score += pts;
-  show(res.trick.name, '', `+${pts}${mult > 1 ? `  (x${mult})` : ''}`);
+  show(res.trick.name, '', `+${pts}${mult > 1 ? ` · x${mult}` : ''}${mult >= 5 ? ' · ¡brutal!' : ''}`);
   mult = Math.min(10, mult + 1); comboEnd = now + 5000;
-  if (!store.seen[res.trick.id]) { store.seen[res.trick.id] = 1; renderTricks(); }
+  const m = $('mult'); m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 160);
+  if (!store.seen[res.trick.id]) { store.seen[res.trick.id] = 1; renderMenu(); }
   if (score > store.best) store.best = score;
-  save(); sfx('land'); buzz(40);
+  save(); sfx('land'); buzz(45); shake = 8; burst(false);
   $('score').textContent = score; $('best').textContent = store.best;
 }
 
 let popT = 0;
 function show(text, cls, sub){
-  const p = $('pop'); p.textContent = text; p.className = 'on ' + cls;
+  const p = $('pop'); p.textContent = text; p.className = ''; void p.offsetWidth; p.className = 'on ' + cls;
   $('pts').textContent = sub; $('pts').className = 'on';
-  clearTimeout(popT); popT = setTimeout(() => { p.className = ''; $('pts').className = ''; }, 1600);
+  clearTimeout(popT); popT = setTimeout(() => { p.className = ''; $('pts').className = ''; }, 1700);
 }
 
-// ---------- sensor mode ----------
-// A throw starts on free fall (low g) or a fast spin, and ends when the spin stops and the phone
-// is held again (the catch). Landing is NOT decided from acceleration alone, because a spinning phone
-// feels centrifugal force (the sensor is not at its centre) that looks like a catch.
-const S = {air:false, got:false, last:0, t0:0, roll:0, spin:0, pitch:0, minG:99, peakW:0, calm:0, buf:[], live:{g:0,w:0}, units:1};
-function onMotion(e){
-  const a = e.accelerationIncludingGravity, r = e.rotationRate;
-  if (!a || a.x == null) return;
-  S.got = true;
-  const now = performance.now(), dt = S.last ? Math.min((now - S.last)/1000, .1) : 0; S.last = now;
-  const g = Math.hypot(a.x, a.y, a.z);
-  const ra = r && r.alpha != null ? r.alpha*S.units : 0, rb = r && r.beta != null ? r.beta*S.units : 0, rg = r && r.gamma != null ? r.gamma*S.units : 0;
-  const w = Math.hypot(ra, rb, rg);
-  S.hasGyro = S.hasGyro || !!(r && r.alpha != null);
-  S.live = {g, w};
+// ---------- motion tracking ----------
+// Body axes (phone): x across the screen, y along the long side, z out of the screen.
+// u = world "up" seen from the phone, updated from the gyro every sample (and gently corrected by
+// gravity when the phone is calm). Spin is the rotation about u, so flip+spin combos (360 flip)
+// are separated correctly; roll and pitch come from the body rates about y and x.
+const v3 = {
+  dot:(a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  len:a => Math.hypot(a[0],a[1],a[2]),
+  norm:a => { const l = Math.hypot(a[0],a[1],a[2]) || 1; return [a[0]/l,a[1]/l,a[2]/l]; },
+  cross:(a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+  rot(v, k, th){ // Rodrigues: rotate v about unit axis k by th radians
+    const c = Math.cos(th), s = Math.sin(th), kv = this.cross(k, v), kd = this.dot(k, v)*(1-c);
+    return [v[0]*c + kv[0]*s + k[0]*kd, v[1]*c + kv[1]*s + k[1]*kd, v[2]*c + kv[2]*s + k[2]*kd];
+  }
+};
+const M = {got:false, hasGyro:false, t:0, pw:[0,0,0], bias:[0,0,0], u:[0,0,1], air:false, trig:0, buf:[],
+  roll:0, spin:0, pitch:0, minG:99, peakW:0, calm:0, t0:0, live:{g:9.8,w:0}, n:0, hz:0, src:'', apiLast:0};
+setInterval(() => { M.hz = M.n; M.n = 0; }, 1000);
+
+function sample(t, w, a, hasGyro){
+  M.got = true; M.n++;
+  if (hasGyro) M.hasGyro = true;
+  if (!M.t){ M.t = t; return; }
+  let dt = (t - M.t)/1000; M.t = t;
+  if (!(dt > 0)) return; if (dt > .1) dt = .1;
+  const g = v3.len(a);
+  const raw = Math.hypot(w[0], w[1], w[2]);
+  // gyro bias: learn it while the phone rests still
+  if (!M.air && Math.abs(g - 9.81) < .5 && raw < 8) for (let i = 0; i < 3; i++) M.bias[i] += (w[i] - M.bias[i])*.02;
+  const wc = [w[0]-M.bias[0], w[1]-M.bias[1], w[2]-M.bias[2]];
+  const wa = [(wc[0]+M.pw[0])/2, (wc[1]+M.pw[1])/2, (wc[2]+M.pw[2])/2]; M.pw = wc; // trapezoid
+  const wm = v3.len(wc);
+  const spinRate = v3.dot(wa, M.u);
+  const wl = v3.len(wa);
+  if (wl > 1e-3) M.u = v3.norm(v3.rot(M.u, [-wa[0]/wl, -wa[1]/wl, -wa[2]/wl], wl*dt*Math.PI/180));
+  if (!M.air && Math.abs(g - 9.81) < 1.2 && wm < 40) M.u = v3.norm([M.u[0]*.9 + a[0]/g*.1, M.u[1]*.9 + a[1]/g*.1, M.u[2]*.9 + a[2]/g*.1]);
+  M.live = {g, w:wm};
   if (mode !== 'sensor') return;
-  if (!S.air){
-    // keep the last 250 ms so rotation that began just before the trigger is counted
-    S.buf.push({t:now, dt, ra, rb, rg, g}); while (S.buf.length && now - S.buf[0].t > 250) S.buf.shift();
-    if (g < 5 || w > 300){
-      if (!S.trig) S.trig = now;
-      if (now - S.trig > 30){
-        S.air = true; S.t0 = S.trig; S.roll = S.spin = S.pitch = 0; S.minG = 99; S.peakW = 0; S.calm = 0;
-        let i = S.buf.length - 1; while (i > 0 && (S.buf[i-1].g < 7 || Math.hypot(S.buf[i-1].ra, S.buf[i-1].rb, S.buf[i-1].rg) > 60)) i--;
-        for (; i < S.buf.length; i++){ const b = S.buf[i]; S.roll += b.rg*b.dt; S.spin += b.ra*b.dt; S.pitch += b.rb*b.dt; S.minG = Math.min(S.minG, b.g); S.t0 = Math.min(S.t0, b.t); }
-        S.buf = []; sfx('pop');
+  if (!M.air){
+    M.buf.push({t, dt, wx:wa[0], wy:wa[1], sr:spinRate, g, wm}); while (M.buf.length && t - M.buf[0].t > 250) M.buf.shift();
+    // takeoff: free fall or fast spin for 30 ms; short gaps (sensor flicker) are tolerated
+    if (g < 5 || wm > 300){
+      if (!M.trig) M.trig = t;
+      M.trigOk = t;
+      if (t - M.trig > 30){
+        M.air = true; M.t0 = M.trig; M.roll = M.spin = M.pitch = 0; M.minG = 99; M.peakW = 0; M.calm = 0;
+        let i = M.buf.length - 1; while (i > 0 && (M.buf[i-1].g < 7 || M.buf[i-1].wm > 60)) i--;
+        for (; i < M.buf.length; i++){ const b = M.buf[i]; M.roll += b.wy*b.dt; M.pitch += b.wx*b.dt; M.spin += b.sr*b.dt; M.minG = Math.min(M.minG, b.g); M.t0 = Math.min(M.t0, b.t); }
+        M.buf = []; sfx('pop');
       }
-    } else S.trig = 0;
+    } else if (t - (M.trigOk || 0) > 50) M.trig = 0;
     return;
   }
-  S.roll += rg*dt; S.spin += ra*dt; S.pitch += rb*dt;
-  S.minG = Math.min(S.minG, g); S.peakW = Math.max(S.peakW, w);
-  const air = now - S.t0;
-  // caught: spin has stopped and the phone feels roughly normal gravity again
-  if (w < 120 && g > 6.5) { if (!S.calm) S.calm = now; } else S.calm = 0;
-  const caught = S.calm && now - S.calm > 60 && air > 150;
+  M.roll += wa[1]*dt; M.pitch += wa[0]*dt; M.spin += spinRate*dt;
+  M.minG = Math.min(M.minG, g); M.peakW = Math.max(M.peakW, wm);
+  const air = t - M.t0;
+  if (wm < 120 && g > 6.5) { if (!M.calm) M.calm = t; } else M.calm = 0;
+  const caught = M.calm && t - M.calm > 60 && air > 150;
   if (caught || air > 3000){
-    S.air = false; S.trig = 0;
-    const freefall = S.minG < 6, flight = air - 60;
-    S.lastThrow = {air:Math.round(flight), roll:Math.round(S.roll), spin:Math.round(S.spin), pitch:Math.round(S.pitch), minG:S.minG.toFixed(1), peakW:Math.round(S.peakW)};
-    if (air > 3000 || !freefall || flight < 120) return; // hand wobble or no real throw
-    landed(classify(S.roll, S.spin, S.pitch), flight);
+    M.air = false; M.trig = 0;
+    const flight = air - 60, upz = M.u[2];
+    M.last = {air:Math.round(flight), roll:Math.round(M.roll), spin:Math.round(M.spin), pitch:Math.round(M.pitch), minG:M.minG.toFixed(1), peakW:Math.round(M.peakW), upz:upz.toFixed(2)};
+    if (air > 3000 || M.minG >= 6 || flight < 120) return; // hand wobble, not a throw
+    landed(classify(M.roll, M.spin, M.pitch, upz), flight);
   }
 }
-// Live sensor readout under the hint, to tune and to report problems
+
+// Source 1: Generic Sensor API at 100 Hz where available (more samples = better turn counting)
+function startApi(){
+  if (M.api || !('Gyroscope' in window) || !('Accelerometer' in window)) return;
+  try{
+    const gy = new Gyroscope({frequency:100}), acc = new Accelerometer({frequency:100});
+    let la = [0,0,9.81];
+    acc.addEventListener('reading', () => { la = [acc.x, acc.y, acc.z]; });
+    gy.addEventListener('reading', () => { M.apiLast = performance.now(); M.src = 'API'; const d = 180/Math.PI; sample(gy.timestamp || performance.now(), [gy.x*d, gy.y*d, gy.z*d], la, true); });
+    const off = () => { M.apiLast = 0; };
+    gy.addEventListener('error', off); acc.addEventListener('error', off);
+    acc.start(); gy.start(); M.api = true;
+  }catch(e){}
+}
+// Source 2: devicemotion (used whenever the API is not delivering)
+window.addEventListener('devicemotion', e => {
+  if (performance.now() - M.apiLast < 250) return;
+  const a = e.accelerationIncludingGravity, r = e.rotationRate;
+  if (!a || a.x == null) return;
+  const has = !!(r && r.alpha != null);
+  M.src = 'motion';
+  sample(e.timeStamp || performance.now(), has ? [r.beta, r.gamma, r.alpha] : [0,0,0], [a.x, a.y, a.z], has);
+});
+
 setInterval(() => {
-  if (mode !== 'sensor') { $('diag').textContent = ''; return; }
-  let t = S.hasGyro === false && S.got ? 'Sin giroscopio en este móvil: solo se detecta el ollie. ' : '';
-  t += `Ahora: g ${S.live.g.toFixed(1)} · giro ${Math.round(S.live.w)}°/s`;
-  const l = S.lastThrow;
-  if (l) t += ` | Último: aire ${l.air} ms · eje largo ${l.roll}° · plano ${l.spin}° · punta ${l.pitch}° · g mín ${l.minG} · giro máx ${l.peakW}°/s`;
+  if (mode !== 'sensor' || !store.diag) { $('diag').textContent = ''; return; }
+  let t = M.got && !M.hasGyro ? 'Sin giroscopio: solo se detecta el ollie. ' : '';
+  t += `g ${M.live.g.toFixed(1)} · giro ${Math.round(M.live.w)}°/s · ${M.hz} Hz ${M.src}`;
+  const l = M.last;
+  if (l) t += ` | último: ${l.air} ms · eje largo ${l.roll}° · plano ${l.spin}° · punta ${l.pitch}° · pantalla ${l.upz} · g mín ${l.minG}`;
   $('diag').textContent = t;
 }, 200);
-window.addEventListener('devicemotion', onMotion);
 
 async function startSensor(){
   let st = 'granted';
-  try{
-    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) st = await DeviceMotionEvent.requestPermission();
-  }catch(e){}
-  if (st === 'denied') return sensorFail('No se ha concedido permiso para los sensores. Actívalo en los ajustes del navegador o usa el modo gestos.');
-  if (typeof DeviceMotionEvent === 'undefined') return sensorFail('Este navegador no tiene sensores de movimiento.');
+  try{ if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) st = await DeviceMotionEvent.requestPermission(); }catch(e){}
+  if (st === 'denied') return sensorFail('Sin permiso para los sensores. Actívalo en los ajustes o usa el modo gestos.');
+  if (typeof DeviceMotionEvent === 'undefined' && !('Gyroscope' in window)) return sensorFail('Este móvil no da datos de movimiento. Usa el modo gestos.');
+  startApi();
   begin('sensor');
-  setTimeout(() => { if (!S.got && mode === 'sensor') sensorFail('No llegan datos del giroscopio. Abre el juego directamente en Chrome (no dentro de otra app) o usa el modo gestos.'); }, 1500);
+  setTimeout(() => { if (!M.got && mode === 'sensor') sensorFail('No llegan datos del giroscopio. Usa el modo gestos.'); }, 1500);
 }
-function sensorFail(msg){
-  mode = null; $('menu').hidden = false;
-  const m = $('sensorMsg'); m.textContent = msg; m.hidden = false;
-}
+function sensorFail(msg){ mode = null; $('menu').hidden = false; const m = $('sensorMsg'); m.textContent = msg; m.hidden = false; }
 
 // ---------- touch mode ----------
 let sw = null, busyUntil = 0;
 const stage = $('stage');
-stage.addEventListener('pointerdown', e => { if (mode === 'touch') sw = {x:e.clientX, y:e.clientY, t:performance.now()}; });
+stage.addEventListener('pointerdown', e => { if (mode === 'touch') sw = {x:e.clientX, y:e.clientY}; });
 stage.addEventListener('pointerup', e => {
   if (mode !== 'touch' || !sw) return;
   const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dist = Math.hypot(dx, dy); sw = null;
   if (dist < 30) return;
   const now = performance.now();
-  if (now < busyUntil){ busyUntil = now + 300; landed({clean:false, trick:T.ollie, extra:0, f:0, s:0, p:0, roll:200, spin:40, pitch:0}, 0); return; }
-  const ang = Math.atan2(-dy, dx) * 180 / Math.PI; // 0 right, 90 up
-  const long = dist > stage.clientWidth * .55;
+  if (now < busyUntil){ busyUntil = now + 300; landed({clean:false, trick:T.ollie, extra:0, roll:200, spin:40, pitch:0}, 0); return; }
+  const ang = Math.atan2(-dy, dx)*180/Math.PI, long = dist > stage.clientWidth*.55;
   let roll = 0, spin = 0, pitch = 0;
-  if (ang > 67.5 && ang <= 112.5) pitch = long ? 360 : 0;             // up: ollie / long = impossible
-  else if (ang > 22.5 && ang <= 67.5) { roll = -360; spin = 180; }      // up-right: varial
-  else if (ang > 112.5 && ang <= 157.5) { roll = 360; spin = 360; }     // up-left: 360 flip
-  else if (ang > 157.5 || ang <= -157.5) roll = long ? 720 : 360;      // left: kickflip
-  else if (ang > -22.5 && ang <= 22.5) roll = long ? -720 : -360;      // right: heelflip
-  else if (ang > -112.5 && ang <= -67.5) spin = long ? 360 : 180;      // down: shove-it
-  else { pitch = 360; roll = 360; }                                    // down diagonals: ghost flip
+  if (ang > 67.5 && ang <= 112.5) pitch = long ? 360 : 0;
+  else if (ang > 22.5 && ang <= 67.5) { roll = -360; spin = 180; }
+  else if (ang > 112.5 && ang <= 157.5) { roll = 360; spin = 360; }
+  else if (ang > 157.5 || ang <= -157.5) roll = long ? 720 : 360;
+  else if (ang > -22.5 && ang <= 22.5) roll = long ? -720 : -360;
+  else if (ang > -112.5 && ang <= -67.5) spin = long ? 360 : 180;
+  else { pitch = 360; roll = 360; }
   busyUntil = now + 650; sfx('pop');
-  setTimeout(() => landed(classify(roll, spin, pitch), 450), 0);
+  setTimeout(() => landed(classify(roll, spin, pitch, null), 450), 0);
 });
 
 // ---------- drawing ----------
 const cv = $('cv'), cx = cv.getContext('2d');
-let anim = null; // {t0, roll, spin, pitch, bail}
-function replay(res){
-  const c = res.roll != null ? res : null;
-  anim = {t0: performance.now(), roll: c ? c.roll : res.f*360, spin: c ? c.spin : res.s*180, pitch: res.p*360, bail: !res.clean};
+let bg = null, anim = null, shake = 0, parts = [], trail = [];
+let rnd = 7; const R = () => (rnd = (rnd*16807) % 2147483647) / 2147483647; // seeded, so the concrete stays the same
+function replay(res){ anim = {t0:performance.now(), roll:res.roll || 0, spin:res.spin || 0, pitch:res.pitch || 0, bail:!res.clean}; trail = []; }
+
+function buildBG(W, H, d){
+  rnd = 7;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#7f7c76'); gr.addColorStop(1, '#94918a');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  // grain
+  const img = x.getImageData(0, 0, W, H), p = img.data;
+  for (let i = 0; i < p.length; i += 4){ const n = (Math.random() - .5)*34; p[i] += n; p[i+1] += n; p[i+2] += n; }
+  x.putImageData(img, 0, 0);
+  // pebbles
+  for (let i = 0; i < W*H/(900*d*d); i++){ x.fillStyle = R() > .5 ? '#ffffff22' : '#00000026'; x.beginPath(); x.ellipse(R()*W, R()*H, (1 + R()*2.5)*d, (1 + R()*2)*d, R()*3, 0, 7); x.fill(); }
+  // oil stains
+  for (let i = 0; i < 3; i++){ const sx = R()*W, sy = R()*H, r = (40 + R()*90)*d, s = x.createRadialGradient(sx, sy, 0, sx, sy, r); s.addColorStop(0, '#0000002e'); s.addColorStop(1, '#0000'); x.fillStyle = s; x.fillRect(sx - r, sy - r, r*2, r*2); }
+  // expansion joints
+  x.lineWidth = 3*d;
+  for (const yy of [.3, .78]){ x.strokeStyle = '#0000004d'; x.beginPath(); x.moveTo(0, H*yy); x.lineTo(W, H*yy + 6*d); x.stroke(); x.strokeStyle = '#ffffff1f'; x.beginPath(); x.moveTo(0, H*yy + 3*d); x.lineTo(W, H*yy + 9*d); x.stroke(); }
+  // cracks
+  x.strokeStyle = '#1a1a1a99'; x.lineCap = 'round';
+  const crack = (px, py, ang, len, w) => { x.lineWidth = w; x.beginPath(); x.moveTo(px, py); for (let i = 0; i < len; i++){ ang += (R() - .5)*.9; px += Math.cos(ang)*9*d; py += Math.sin(ang)*9*d; x.lineTo(px, py); if (R() < .08 && w > 1) crack(px, py, ang + (R() - .5)*2, len/2, w*.6); } x.stroke(); };
+  for (let i = 0; i < 4; i++) crack(R()*W, R()*H, R()*6.3, 14 + R()*16, 2*d);
+  // worn yellow curb paint on the left
+  x.fillStyle = '#d9c21a'; x.globalAlpha = .55; x.fillRect(0, 0, 16*d, H);
+  x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 140; i++){ x.beginPath(); x.arc(R()*16*d, R()*H, (2 + R()*7)*d, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  // spray tags (original): arrow + letters, faded
+  x.save(); x.globalAlpha = .28; x.translate(W*.72, H*.86); x.rotate(-.18);
+  x.fillStyle = '#ff2d1f'; x.font = `${70*d}px Spray, Block, Impact, sans-serif`; x.textAlign = 'center'; x.fillText('SK8 OR DIE', 0, 0);
+  x.restore();
+  x.save(); x.globalAlpha = .22; x.translate(W*.2, H*.18); x.rotate(.25); x.strokeStyle = '#111'; x.lineWidth = 9*d; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(60*d, -40*d, 120*d, 0); x.moveTo(120*d, 0); x.lineTo(95*d, -22*d); x.moveTo(120*d, 0); x.lineTo(92*d, 14*d); x.stroke(); x.restore();
+  // skid marks
+  x.strokeStyle = '#00000038'; x.lineWidth = 5*d;
+  for (let i = 0; i < 2; i++){ x.beginPath(); const sy = H*(.45 + i*.07); x.moveTo(W*.05, sy); x.bezierCurveTo(W*.35, sy - 40*d, W*.6, sy + 30*d, W*.95, sy - 10*d); x.stroke(); }
+  // vignette
+  const vg = x.createRadialGradient(W/2, H/2, Math.min(W, H)*.3, W/2, H/2, Math.max(W, H)*.75); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000000a0');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  return c;
 }
-function size(){ const d = devicePixelRatio || 1; cv.width = cv.clientWidth*d; cv.height = cv.clientHeight*d; }
+function size(){ const d = devicePixelRatio || 1; cv.width = Math.round(cv.clientWidth*d); cv.height = Math.round(cv.clientHeight*d); bg = buildBG(cv.width, cv.height, d); }
 const ro = new ResizeObserver(size); ro.observe(cv);
+if (document.fonts) document.fonts.ready.then(size);
 
 function deckPath(w, h){
   const r = w/2; cx.beginPath();
   cx.moveTo(-w/2, -h/2 + r); cx.arc(0, -h/2 + r, r, Math.PI, 0); cx.lineTo(w/2, h/2 - r); cx.arc(0, h/2 - r, r, 0, Math.PI); cx.closePath();
 }
-function drawDeck(w, h, top){
-  const css = getComputedStyle(document.documentElement);
-  deckPath(w, h);
-  if (top){
-    cx.fillStyle = '#1b1b1d'; cx.fill();
-    cx.save(); cx.clip();
-    cx.fillStyle = '#2b2b2f';
-    for (let i = 0; i < 260; i++){ const x = ((i*73)%97)/97*w - w/2, y = ((i*151)%199)/199*h - h/2; cx.fillRect(x, y, 2, 2); }
-    cx.fillStyle = '#ff4f2e'; cx.fillRect(-w/2, -h*.06, w, h*.12);
-    cx.fillStyle = '#1b1b1d'; cx.fillRect(-w/2, -h*.02, w, h*.04);
-    cx.restore();
-    cx.fillStyle = '#8c8c92';
-    for (const sy of [-1, 1]) for (const dx of [-.18, .18]) for (const dy of [-.03, .03]) { cx.beginPath(); cx.arc(dx*w, sy*h*.3 + dy*h, w*.025, 0, 7); cx.fill(); }
-  } else {
-    const g = cx.createLinearGradient(-w/2, 0, w/2, 0); g.addColorStop(0, '#e0b77c'); g.addColorStop(1, '#c99a5c');
-    cx.fillStyle = g; cx.fill();
-    cx.save(); cx.clip();
-    cx.fillStyle = '#16a39a'; cx.beginPath(); cx.arc(0, 0, w*.42, 0, 7); cx.fill();
-    cx.fillStyle = '#ff4f2e'; cx.beginPath(); cx.arc(0, 0, w*.24, 0, 7); cx.fill();
-    cx.fillStyle = '#f1ede4'; cx.font = `${w*.16}px Bungee, Impact, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.save(); cx.rotate(-Math.PI/2); cx.fillText('POCKETFLIP', 0, -w*.0 + h*0, h*.8); cx.restore();
-    cx.restore();
-    for (const sy of [-1, 1]){
-      cx.fillStyle = '#9da3a8'; cx.fillRect(-w*.42, sy*h*.3 - w*.06, w*.84, w*.12);
-      cx.fillStyle = '#f4efe2';
-      for (const sx of [-1, 1]){ cx.beginPath(); cx.roundRect ? cx.roundRect(sx*w*.5 - w*.11, sy*h*.3 - w*.11, w*.22, w*.22, w*.05) : cx.rect(sx*w*.5 - w*.11, sy*h*.3 - w*.11, w*.22, w*.22); cx.fill(); }
+function drawTop(w, h){
+  deckPath(w, h); cx.fillStyle = '#161616'; cx.fill();
+  cx.save(); cx.clip();
+  rnd = 99;
+  for (let i = 0; i < 420; i++){ cx.fillStyle = R() > .5 ? '#2e2e2e' : '#0a0a0a'; cx.fillRect((R() - .5)*w, (R() - .5)*h, 2, 2); }
+  // two cut lines in the grip showing the wood
+  cx.strokeStyle = '#c99a5c'; cx.lineWidth = w*.035;
+  for (const o of [-.05, .05]){ cx.beginPath(); cx.moveTo(-w/2, h*(o - .12)); cx.lineTo(w/2, h*(o + .02)); cx.stroke(); }
+  // worn patches where feet go
+  for (const yy of [-.3, .3]){ const g = cx.createRadialGradient(0, yy*h, 0, 0, yy*h, w*.45); g.addColorStop(0, '#ffffff12'); g.addColorStop(1, '#0000'); cx.fillStyle = g; cx.fillRect(-w/2, yy*h - w/2, w, w); }
+  // scratches
+  cx.strokeStyle = '#ffffff22'; cx.lineWidth = 1.5;
+  for (let i = 0; i < 9; i++){ const sx = (R() - .5)*w, sy = (R() - .5)*h; cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(sx + (R() - .5)*w*.5, sy + (R() - .5)*w*.3); cx.stroke(); }
+  cx.restore();
+  cx.fillStyle = '#9a9aa0';
+  for (const sy of [-1, 1]) for (const dx of [-.17, .17]) for (const dy of [-.032, .032]) { cx.beginPath(); cx.arc(dx*w, sy*h*.3 + dy*h, w*.028, 0, 7); cx.fill(); }
+}
+function drawBottom(w, h){
+  deckPath(w, h); cx.fillStyle = '#ff2d1f'; cx.fill();
+  cx.save(); cx.clip();
+  // halftone
+  cx.fillStyle = '#0000003a';
+  for (let yy = -h/2; yy < h/2; yy += w*.07) for (let xx = -w/2; xx < w/2; xx += w*.07){ const r = w*.02*(.4 + .6*Math.abs(Math.sin(yy/h*6))); cx.beginPath(); cx.arc(xx, yy, r, 0, 7); cx.fill(); }
+  // big lightning bolt
+  cx.fillStyle = '#0d0d0d'; cx.beginPath();
+  cx.moveTo(w*.18, -h*.42); cx.lineTo(-w*.3, h*.04); cx.lineTo(-w*.02, h*.04); cx.lineTo(-w*.2, h*.42); cx.lineTo(w*.32, -h*.08); cx.lineTo(w*.04, -h*.08); cx.lineTo(w*.24, -h*.42); cx.closePath(); cx.fill();
+  // spray name
+  cx.save(); cx.rotate(-Math.PI/2); cx.fillStyle = '#f2efe6'; cx.font = `${w*.3}px Spray, Block, Impact, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText('POCKETFLIP', 0, w*.02, h*.86); cx.restore();
+  // scrapes on nose and tail (boardslide wear)
+  rnd = 31; cx.strokeStyle = '#e9d3ad'; cx.lineCap = 'round';
+  for (const sy of [-1, 1]) for (let i = 0; i < 14; i++){ cx.lineWidth = 1 + R()*3; const yy = sy*(h*.5 - R()*h*.12); cx.beginPath(); cx.moveTo((R() - .5)*w, yy); cx.lineTo((R() - .5)*w, yy + sy*R()*h*.04); cx.stroke(); }
+  cx.restore();
+  // trucks + wheels
+  for (const sy of [-1, 1]){
+    const ty = sy*h*.3;
+    cx.fillStyle = '#6f747a'; cx.fillRect(-w*.2, ty - w*.12, w*.4, w*.24);
+    cx.fillStyle = '#b7bcc2'; cx.fillRect(-w*.46, ty - w*.05, w*.92, w*.1);
+    cx.fillStyle = '#ffffff55'; cx.fillRect(-w*.46, ty - w*.05, w*.92, w*.025);
+    for (const sx of [-1, 1]){
+      const wx = sx*w*.52;
+      cx.fillStyle = '#efe7d2'; cx.beginPath(); cx.roundRect ? cx.roundRect(wx - w*.1, ty - w*.12, w*.2, w*.24, w*.06) : cx.rect(wx - w*.1, ty - w*.12, w*.2, w*.24); cx.fill();
+      cx.fillStyle = '#0000002a'; cx.fillRect(wx - w*.1, ty + w*.04, w*.2, w*.08);
     }
   }
-  deckPath(w, h); cx.lineWidth = 3; cx.strokeStyle = css.getPropertyValue('--ink') || '#000'; cx.globalAlpha = .25; cx.stroke(); cx.globalAlpha = 1;
+}
+function drawDeck(w, h, top, edge){
+  // thickness: a wood band peeking out under the face
+  cx.save(); cx.translate(0, edge); deckPath(w, h); cx.fillStyle = '#7a5530'; cx.fill(); cx.restore();
+  if (top) drawTop(w, h); else drawBottom(w, h);
+  deckPath(w, h); cx.lineWidth = 3; cx.strokeStyle = '#000'; cx.stroke();
+}
+function burst(bail){
+  const W = cv.width, H = cv.height;
+  for (let i = 0; i < (bail ? 26 : 16); i++){
+    const a = Math.random()*6.3, sp = (bail ? 6 : 3) + Math.random()*5, end = Math.random() < .5 ? -1 : 1;
+    parts.push({x:W/2 + (Math.random() - .5)*W*.15, y:H/2 + end*H*.3, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, r:(bail ? 3 : 6) + Math.random()*8,
+      c: bail ? (Math.random() < .5 ? '#ff2d1f' : '#111') : '#d8d3c8'});
+  }
 }
 const ease = t => 1 - Math.pow(1 - t, 3);
-function frame(now){
-  const W = cv.width, H = cv.height, d = devicePixelRatio || 1;
-  cx.setTransform(1,0,0,1,0,0); cx.clearRect(0, 0, W, H);
-  const h = Math.min(H*.78, W*1.9), w = h*.27;
-  let roll = 0, spin = 0, pitch = 0, lift = 0, tilt = 0, idle = Math.sin(now/600)*.015;
+function boardAt(now){
+  let roll = 0, spin = 0, pitch = 0, lift = 0, tilt = 0, idle = Math.sin(now/650)*.02;
   if (anim){
-    const t = Math.min(1, (now - anim.t0)/650), e = ease(t);
+    const t = Math.min(1, (now - anim.t0)/700), e = ease(t);
     roll = anim.roll*e*Math.PI/180; spin = anim.spin*e*Math.PI/180; pitch = anim.pitch*e*Math.PI/180;
     lift = Math.sin(Math.PI*t); idle = 0;
-    if (anim.bail && t === 1) tilt = .35;
-    if (t === 1 && !anim.bail && now - anim.t0 > 900) anim = null;
-    if (anim && anim.bail && now - anim.t0 > 1600) anim = null;
+    if (anim.bail && t === 1) tilt = .42;
   }
+  return {roll, spin, pitch, lift, tilt, idle};
+}
+function placeBoard(b, d, W, H, sx0, sy0){
+  cx.setTransform(1, 0, 0, 1, W/2 + sx0, H*.5 - b.lift*30*d + sy0);
+  cx.rotate(b.spin + b.idle + b.tilt);
+  const sx = Math.cos(b.roll), sy = Math.cos(b.pitch), sc = 1 + b.lift*.25;
+  cx.scale(sc*(Math.abs(sx) < .05 ? .05*Math.sign(sx || 1) : sx), sc*(Math.abs(sy) < .05 ? .05*Math.sign(sy || 1) : sy));
+  return {top: sx*sy >= 0, mx: sx < 0 ? -1 : 1, my: sy < 0 ? -1 : 1};
+}
+function frame(now){
+  const W = cv.width, H = cv.height, d = devicePixelRatio || 1;
+  const ox = (Math.random() - .5)*shake*d, oy = (Math.random() - .5)*shake*d; shake *= .86; if (shake < .3) shake = 0;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  if (bg) cx.drawImage(bg, ox, oy); else { cx.fillStyle = '#8b8882'; cx.fillRect(0, 0, W, H); }
+  const h = Math.min(H*.52, W*1.15), w = h*.27;
+  const b = boardAt(now);
   // shadow
-  cx.setTransform(1,0,0,1,W/2 + lift*18*d, H/2 + lift*26*d);
-  cx.rotate(spin + idle); cx.globalAlpha = .18 - lift*.08; cx.fillStyle = '#000';
-  cx.scale(Math.max(.15, Math.abs(Math.cos(roll))), Math.max(.15, Math.abs(Math.cos(pitch))));
-  deckPath(w, h); cx.fill(); cx.globalAlpha = 1;
-  // deck
-  const sc = 1 + lift*.22;
-  cx.setTransform(1,0,0,1,W/2, H/2 - lift*20*d);
-  cx.rotate(spin + idle + tilt);
-  const sx = Math.cos(roll), sy = Math.cos(pitch);
-  cx.scale(sc*(Math.abs(sx) < .04 ? .04 : sx), sc*(Math.abs(sy) < .04 ? .04 : sy));
-  drawDeck(w, h, sx*sy >= 0);
-  // combo timer
+  cx.setTransform(1, 0, 0, 1, W/2 + b.lift*24*d + ox, H*.5 + 10*d + b.lift*40*d + oy);
+  cx.rotate(b.spin + b.idle + b.tilt); cx.globalAlpha = .35 - b.lift*.18; cx.fillStyle = '#000';
+  cx.scale(Math.max(.18, Math.abs(Math.cos(b.roll))), Math.max(.18, Math.abs(Math.cos(b.pitch))));
+  deckPath(w*1.04, h*1.02); cx.fill(); cx.globalAlpha = 1;
+  // motion trail while it is in the air
+  if (anim && b.lift > .05){ trail.push(b); if (trail.length > 5) trail.shift(); }
+  else trail = [];
+  trail.forEach((tb, i) => { cx.globalAlpha = .07 + i*.03; const top = placeBoard(tb, d, W, H, ox, oy).top; deckPath(w, h); cx.fillStyle = top ? '#111' : '#ff2d1f'; cx.fill(); });
+  cx.globalAlpha = 1;
+  const pl = placeBoard(b, d, W, H, ox, oy);
+  // the face we see is mirrored by the negative scale: undo it so graphics read the right way
+  cx.scale(pl.mx, pl.my);
+  drawDeck(w, h, pl.top, Math.max(2, 7*d*Math.abs(Math.sin(b.roll)) + 3*d)*pl.my);
+  if (anim && now - anim.t0 > (anim.bail ? 1700 : 950)) anim = null;
+  // particles
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  parts = parts.filter(p => (p.life -= .03) > 0);
+  for (const p of parts){ p.x += p.vx*d; p.y += p.vy*d; p.vx *= .94; p.vy *= .94; cx.globalAlpha = p.life*.8; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r*d*(1.6 - p.life*.6), 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  // HUD timers
   const left = Math.max(0, comboEnd - performance.now());
   $('combo').style.width = (left/5000*100) + '%';
-  if (!left && mult > 1){ mult = 1; }
+  if (!left && mult > 1) mult = 1;
   $('mult').textContent = 'x' + mult;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // ---------- menu ----------
-let lock = null;
 function begin(m){
   mode = m; $('menu').hidden = true; $('sensorMsg').hidden = true;
   score = 0; mult = 1; comboEnd = 0; $('score').textContent = 0;
   $('hint').textContent = m === 'sensor'
-    ? 'Lanza el móvil girándolo y atrápalo con la pantalla hacia arriba.'
-    : 'Desliza: ← kickflip, → heelflip, ↑ ollie, ↓ shove-it, diagonales para combos. Largo = doble.';
-  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {}); } catch(e) {}
+    ? 'Quieto medio segundo, lánzalo girando y atrápalo con la pantalla arriba.'
+    : 'Desliza: ← kickflip · → heelflip · ↑ ollie · ↓ shove-it · diagonales = combos · largo = doble';
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch(e) {}
   sfx('pop');
 }
 $('playSensor').onclick = startSensor;
 $('playTouch').onclick = () => begin('touch');
-$('menuBtn').onclick = () => { mode = null; renderTricks(); $('menu').hidden = false; };
-renderTricks();
+$('menuBtn').onclick = () => { mode = null; renderMenu(); $('menu').hidden = false; };
+renderMenu();
 }
 </script>
 </body>
