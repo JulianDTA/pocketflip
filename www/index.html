@@ -35,7 +35,8 @@ h1,h2,.big{font-family:Bungee,Impact,system-ui,sans-serif;font-weight:400;line-h
 #pts{position:absolute;left:50%;transform:translateX(-50%);top:calc(12% + 72px);max-width:90%;text-align:center;font-weight:700;font-size:20px;opacity:0;transition:opacity .2s;background:var(--ink);color:var(--bg);padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
 #pts.on{opacity:1}
 .foot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px 14px}
-#hint{color:var(--soft);font-size:15px;flex:1}
+#hint{color:var(--soft);font-size:15px}
+#diag{color:var(--soft);font-size:13px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
 button{font:700 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button.main{background:var(--hot);border-color:var(--hot);color:#fff}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -73,7 +74,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
     <div id="pts"></div>
   </div>
   <div class="foot">
-    <div id="hint">Lanza el móvil girándolo y atrápalo con la pantalla hacia arriba.</div>
+    <div style="flex:1"><div id="hint">Lanza el móvil girándolo y atrápalo con la pantalla hacia arriba.</div><div id="diag"></div></div>
     <button id="menuBtn" aria-label="Menú">Menú</button>
   </div>
 </div>
@@ -94,7 +95,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
     </div>
     <div class="card">
       <h2>Cómo funciona</h2>
-      <p style="margin:0">Sujeta el móvil en horizontal, con la pantalla hacia arriba, como si fuera una tabla vista desde arriba. Al lanzarlo, el juego detecta la caída libre y mide cuánto gira sobre cada eje hasta que lo atrapas. Si aterriza con la pantalla hacia arriba, el truco cuenta y el multiplicador sube. Tienes 5 segundos para hacer el siguiente truco antes de perder el combo.</p>
+      <p style="margin:0">Sujeta el móvil plano, con la pantalla hacia arriba y la parte de arriba del móvil apuntando hacia delante, como una tabla vista desde arriba. Para un kickflip, hazlo girar sobre su eje largo (como un rodillo); para un shove-it, hazlo girar en plano como una peonza. Al lanzarlo, el juego detecta la caída libre y mide cuánto gira sobre cada eje hasta que lo atrapas. Si aterriza con la pantalla hacia arriba, el truco cuenta y el multiplicador sube. Tienes 5 segundos para hacer el siguiente truco antes de perder el combo.</p>
     </div>
   </div>
 </div>
@@ -150,7 +151,7 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e) 
 function classify(roll, spin, pitch){
   const f = Math.round(roll/360), s = Math.round(spin/180), p = Math.round(pitch/360);
   const rr = Math.abs(roll - f*360), rs = Math.abs(spin - s*180), rp = Math.abs(pitch - p*360);
-  const clean = rr < 75 && rp < 75 && rs < 60;
+  const clean = rr < 90 && rp < 90 && rs < 70;
   const F = Math.abs(f), S = Math.abs(s), P = Math.abs(p);
   let id;
   if (P >= 1 && F >= 1) id = 'ghost';
@@ -195,26 +196,58 @@ function show(text, cls, sub){
 }
 
 // ---------- sensor mode ----------
-const S = {air:false, low:0, t0:0, roll:0, spin:0, pitch:0, last:0, got:false};
+// A throw starts on free fall (low g) or a fast spin, and ends when the spin stops and the phone
+// is held again (the catch). Landing is NOT decided from acceleration alone, because a spinning phone
+// feels centrifugal force (the sensor is not at its centre) that looks like a catch.
+const S = {air:false, got:false, last:0, t0:0, roll:0, spin:0, pitch:0, minG:99, peakW:0, calm:0, buf:[], live:{g:0,w:0}, units:1};
 function onMotion(e){
   const a = e.accelerationIncludingGravity, r = e.rotationRate;
-  if (!a || a.x == null || !r) return;
+  if (!a || a.x == null) return;
   S.got = true;
-  const now = performance.now(), dt = S.last ? Math.min((now - S.last)/1000, .05) : 0; S.last = now;
+  const now = performance.now(), dt = S.last ? Math.min((now - S.last)/1000, .1) : 0; S.last = now;
   const g = Math.hypot(a.x, a.y, a.z);
+  const ra = r && r.alpha != null ? r.alpha*S.units : 0, rb = r && r.beta != null ? r.beta*S.units : 0, rg = r && r.gamma != null ? r.gamma*S.units : 0;
+  const w = Math.hypot(ra, rb, rg);
+  S.hasGyro = S.hasGyro || !!(r && r.alpha != null);
+  S.live = {g, w};
   if (mode !== 'sensor') return;
   if (!S.air){
-    if (g < 4){ if (!S.low) S.low = now; if (now - S.low > 40){ S.air = true; S.t0 = S.low; S.roll = S.spin = S.pitch = 0; sfx('pop'); } }
-    else S.low = 0;
-  } else {
-    S.roll += (r.gamma || 0) * dt; S.spin += (r.alpha || 0) * dt; S.pitch += (r.beta || 0) * dt;
-    const air = now - S.t0;
-    if (g > 7 && air > 120){
-      S.air = false; S.low = 0;
-      if (air > 160) landed(classify(S.roll, S.spin, S.pitch), air);
-    } else if (air > 2500){ S.air = false; S.low = 0; }
+    // keep the last 250 ms so rotation that began just before the trigger is counted
+    S.buf.push({t:now, dt, ra, rb, rg, g}); while (S.buf.length && now - S.buf[0].t > 250) S.buf.shift();
+    if (g < 5 || w > 300){
+      if (!S.trig) S.trig = now;
+      if (now - S.trig > 30){
+        S.air = true; S.t0 = S.trig; S.roll = S.spin = S.pitch = 0; S.minG = 99; S.peakW = 0; S.calm = 0;
+        let i = S.buf.length - 1; while (i > 0 && (S.buf[i-1].g < 7 || Math.hypot(S.buf[i-1].ra, S.buf[i-1].rb, S.buf[i-1].rg) > 60)) i--;
+        for (; i < S.buf.length; i++){ const b = S.buf[i]; S.roll += b.rg*b.dt; S.spin += b.ra*b.dt; S.pitch += b.rb*b.dt; S.minG = Math.min(S.minG, b.g); S.t0 = Math.min(S.t0, b.t); }
+        S.buf = []; sfx('pop');
+      }
+    } else S.trig = 0;
+    return;
+  }
+  S.roll += rg*dt; S.spin += ra*dt; S.pitch += rb*dt;
+  S.minG = Math.min(S.minG, g); S.peakW = Math.max(S.peakW, w);
+  const air = now - S.t0;
+  // caught: spin has stopped and the phone feels roughly normal gravity again
+  if (w < 120 && g > 6.5) { if (!S.calm) S.calm = now; } else S.calm = 0;
+  const caught = S.calm && now - S.calm > 60 && air > 150;
+  if (caught || air > 3000){
+    S.air = false; S.trig = 0;
+    const freefall = S.minG < 6, flight = air - 60;
+    S.lastThrow = {air:Math.round(flight), roll:Math.round(S.roll), spin:Math.round(S.spin), pitch:Math.round(S.pitch), minG:S.minG.toFixed(1), peakW:Math.round(S.peakW)};
+    if (air > 3000 || !freefall || flight < 120) return; // hand wobble or no real throw
+    landed(classify(S.roll, S.spin, S.pitch), flight);
   }
 }
+// Live sensor readout under the hint, to tune and to report problems
+setInterval(() => {
+  if (mode !== 'sensor') { $('diag').textContent = ''; return; }
+  let t = S.hasGyro === false && S.got ? 'Sin giroscopio en este móvil: solo se detecta el ollie. ' : '';
+  t += `Ahora: g ${S.live.g.toFixed(1)} · giro ${Math.round(S.live.w)}°/s`;
+  const l = S.lastThrow;
+  if (l) t += ` | Último: aire ${l.air} ms · eje largo ${l.roll}° · plano ${l.spin}° · punta ${l.pitch}° · g mín ${l.minG} · giro máx ${l.peakW}°/s`;
+  $('diag').textContent = t;
+}, 200);
 window.addEventListener('devicemotion', onMotion);
 
 async function startSensor(){
