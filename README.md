@@ -6,8 +6,8 @@ Juego para Android: tu móvil es la tabla. Lánzalo girándolo, atrápalo con la
 
 ## Descargar el APK
 
-Cada push a `main` compila el APK con GitHub Actions y lo sube a la release **latest**:
-`Releases → PocketFlip (última versión) → PocketFlip.apk`. En Android, permite "instalar apps de origen desconocido" para el navegador con el que lo descargues.
+Cada push a `main` compila el APK con GitHub Actions y crea una release nueva con número de versión:
+la release más reciente (`Releases → PocketFlip 1.0.N → PocketFlip-1.0.N.apk`). La versión instalada se ve al final del menú del juego. En Android, permite "instalar apps de origen desconocido" para el navegador con el que lo descargues.
 
 ## Estructura
 

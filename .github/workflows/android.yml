@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Stamp version into the game
+        run: sed -i "s/__APP_VERSION__/1.0.${{ github.run_number }}/" www/index.html
+
       - name: Copy web game into the Android project
         run: npx cap sync android
 
@@ -37,22 +40,30 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon -PappVersionCode=${{ github.run_number }}
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk PocketFlip.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk PocketFlip-1.0.${{ github.run_number }}.apk
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: PocketFlip-apk
-          path: PocketFlip.apk
+          path: PocketFlip-*.apk
 
-      - name: Publish as the "latest" release (easy download from the phone)
+      - name: Remove the old fixed "latest" release (replaced by one release per version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+
+      - name: Publish this version as a release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: PocketFlip (última versión)
-          body: APK compilado automáticamente desde ${{ github.sha }}. Descárgalo desde el móvil e instálalo.
-          files: PocketFlip.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: PocketFlip 1.0.${{ github.run_number }}
+          body: |
+            Versión 1.0.${{ github.run_number }}, compilada desde ${{ github.sha }}.
+            Descarga el APK de abajo e instálalo encima de la versión anterior.
+            La versión instalada aparece al final del menú del juego.
+          files: PocketFlip-1.0.${{ github.run_number }}.apk
           make_latest: true
