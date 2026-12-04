@@ -13,6 +13,7 @@
    LAYOUT: LCD module on top, board in the middle of the floor, one round rubber button below; arcade menu over a turning board */
 @font-face{font-family:D7;src:url(fonts/dseg7.woff2) format('woff2');font-display:block}
 @font-face{font-family:D14;src:url(fonts/dseg14.woff2) format('woff2');font-display:block}
+@font-face{font-family:Block;src:url(fonts/block.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Arcade;src:url(fonts/arcade.woff2) format('woff2');font-display:swap}
 :root{color-scheme:dark;--plastic:#2b2d32;--cream:#efe6d2;--orange:#ff7a1a;--seg:#2b1a04;--soft:#a9a396}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -130,7 +131,36 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
 .tl .p{color:var(--ink);background:var(--mint);border:2px solid var(--ink);padding:1px 6px;border-radius:6px}
 .ver{color:#555}
 #flash{background:radial-gradient(80% 60% at 50% 50%,transparent 40%,#ff3b1f55)}
-@media (prefers-reduced-motion:reduce){.lcd.alert .msg .v,#mult.bump{animation:none}#flash.on{animation:none}}
+
+/* ---- big trick card: clean / perfect / new trick / fail ---- */
+.stage{position:relative}
+.big{position:absolute;left:0;right:0;top:5%;display:flex;justify-content:center;pointer-events:none;opacity:0}
+.big.on{opacity:1}
+.big .card{--rot:-3deg;position:relative;width:min(88vw,440px);padding:18px 18px 16px;text-align:center;background:var(--paperN);border:4px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);transform:rotate(var(--rot))}
+.big.on .card{animation:slam .42s cubic-bezier(.2,1.6,.4,1) both}
+.big.out .card{animation:away .3s ease-in forwards}
+@keyframes slam{0%{transform:scale(1.8) rotate(-14deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(var(--rot))}}
+@keyframes away{to{transform:translateY(-24px) scale(.75) rotate(6deg);opacity:0}}
+.big .name{font:64px/1 Block,'Archivo Black',Impact,sans-serif;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.big .meta{display:inline-block;margin-top:10px;font:700 15px/1 system-ui,sans-serif;background:var(--mint);border:3px solid var(--ink);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.big.new:not(.perfect) .card{background:var(--mint)}
+.big.new:not(.perfect) .meta{background:var(--paperN)}
+.big.perfect .card{background:linear-gradient(105deg,transparent 35%,#ffffffa0 48%,transparent 60%) var(--orange);background-size:260% 100%;background-position:120% 0}
+.big.perfect.on .card{animation:slam .42s cubic-bezier(.2,1.6,.4,1) both,shine .9s .35s ease-out both}
+@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}
+.big.perfect .meta{background:var(--sun)}
+.big .tag{position:absolute;left:6%;top:-20px;background:var(--sun);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:7px 10px 5px;font:12px/1 Arcade,monospace;transform:rotate(-8deg)}
+.big .stamp{position:absolute;right:3%;top:-34px;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--sun);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font:11px/1.35 Arcade,monospace;transform:rotate(14deg);animation:stamp .5s .25s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes stamp{0%{transform:scale(0) rotate(-50deg)}100%{transform:scale(1) rotate(14deg)}}
+.big.fail .card{--rot:2deg;background:var(--ink);box-shadow:8px 8px 0 #ff3b1f}
+.big.fail .name{color:#ff3b1f}
+.big.fail .meta{background:var(--paperN)}
+.big.fail.on .card{animation:slam .35s cubic-bezier(.2,1.6,.4,1) both,shake .45s .35s both}
+.big.fail .card::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-18px;height:18px;border:3px solid var(--ink);background:repeating-linear-gradient(-45deg,var(--sun) 0 12px,var(--ink) 12px 24px);transform:rotate(-3deg)}
+@keyframes shake{20%{translate:-9px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}100%{translate:0 0}}
+.big .cf{position:absolute;left:50%;top:45%;width:12px;height:12px;border:2px solid var(--ink);background:var(--c);animation:cf .95s ease-out forwards}
+@keyframes cf{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.big .card,.big .stamp,.big .cf{animation:none!important}.lcd.alert .msg .v,#mult.bump{animation:none}#flash.on{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
@@ -149,7 +179,7 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
       <div class="sub"><span id="pts"></span><span id="timer"></span></div>
     </div>
   </div>
-  <div class="stage" id="stage"></div>
+  <div class="stage" id="stage"><div class="big" id="big" aria-live="polite"></div></div>
   <div class="foot">
     <div class="hint"><div id="hint">Sujétalo quieto, lánzalo girando y atrápalo con la pantalla hacia arriba.</div><div id="diag"></div></div>
     <button class="knob" id="menuBtn" aria-label="Menú">MENÚ</button>
@@ -245,6 +275,8 @@ function sfx(kind){
     const t = ac.currentTime;
     if (kind === 'pop'){ noise(t, .04, 'highpass', 1800, .9, 3); thump(t, 85, .09, .8); }
     if (kind === 'land'){ noise(t, .03, 'bandpass', 2200, 1.2, 4); noise(t + .028, .05, 'bandpass', 1500, 1, 4); thump(t + .02, 60, .12, 1); }
+    if (kind === 'perfect') [880, 1175, 1760].forEach((f, i) => thump(t + i*.07, f, .18, .25));
+    if (kind === 'unlock') [523, 659, 784, 1047, 1319].forEach((f, i) => thump(t + i*.08, f, .22, .25));
     if (kind === 'bail'){ for (let i = 0; i < 5; i++) noise(t + i*.06 + Math.random()*.03, .04, 'bandpass', 1200 + Math.random()*1500, .9, 4); noise(t, .45, 'lowpass', 500, .7, 1.4); thump(t, 50, .2, 1); }
   }catch(e){}
 }
@@ -253,7 +285,7 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e) 
 // ---------- trick classification ----------
 // roll: about the long axis; spin: about world vertical; pitch: end over end (degrees).
 // upz: final "screen up" score from the tracked orientation (1 = perfectly flat, screen up).
-function classify(roll, spin, pitch, upz){
+function classify(roll, spin, pitch, upz, hint){
   const D = DIFF[store.diff];
   const f = Math.round(roll/360), s = Math.round(spin/180), p = Math.round(pitch/360);
   const rs = Math.abs(spin - s*180);
@@ -271,24 +303,55 @@ function classify(roll, spin, pitch, upz){
   else if (S === 1) id = 'shove';
   else id = 'ollie';
   const extra = Math.max(0, F-2)*200 + Math.max(0, S-2)*120 + Math.max(0, P-1)*250;
-  return {clean, trick:T[id], extra, f, s, p, roll, spin, pitch};
+  // perfect: caught almost flat and square (sensor), or a very straight swipe (gestures)
+  const perfect = clean && (upz != null ? upz > .97 && rs < 20 : !!hint);
+  return {clean, perfect, trick:T[id], extra, f, s, p, roll, spin, pitch};
 }
 
 const BAILS = ['SLAM', 'AL SUELO', 'TORCIDO', 'K.O.'];
+const BIG_BAILS = ['¡Slam!', '¡Al suelo!', '¡Torcido!', '¡K.O.!'];
+// big card over the board; the name shrinks to fit one line
+let bigT = 0;
+function big(kind, name, meta, isNew){
+  const B = $('big');
+  B.className = 'big ' + kind + (isNew ? ' new' : '');
+  B.innerHTML = `<div class="card"><div class="name"></div><div class="meta"></div></div>${kind === 'perfect' ? '<span class="tag">PERFECTO</span>' : ''}${isNew ? '<span class="stamp">NUEVO<br>TRUCO</span>' : ''}`;
+  const n = B.querySelector('.name'); n.textContent = name; B.querySelector('.meta').textContent = meta;
+  const card = B.querySelector('.card'), avail = card.clientWidth - 36;
+  n.style.fontSize = '64px'; if (n.scrollWidth > avail) n.style.fontSize = Math.floor(64*avail/n.scrollWidth) + 'px';
+  if (kind === 'perfect' || isNew){
+    const cols = ['#ff7a1a', '#8fe3c0', '#ffd23f', '#fffaf0', '#111'];
+    for (let i = 0; i < 18; i++){
+      const c = document.createElement('span'), a = Math.random()*Math.PI*2, d = 120 + Math.random()*140;
+      c.className = 'cf'; c.style.cssText = `--c:${cols[i % cols.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d*.7}px;--r:${Math.random()*540 - 270}deg;animation-delay:${Math.random()*.12}s`;
+      if (i % 3 === 0) c.style.borderRadius = '50%';
+      B.appendChild(c);
+    }
+  }
+  void B.offsetWidth; B.classList.add('on');
+  clearTimeout(bigT); bigT = setTimeout(() => B.classList.add('out'), kind === 'fail' ? 1500 : 1800);
+}
 function landed(res, air){
   replay(res);
   if (!res.clean){
+    const lost = mult > 1 && performance.now() < comboEnd ? mult : 0;
     mult = 1; comboEnd = 0;
-    show(BAILS[Math.floor(Math.random()*BAILS.length)], 'bail', 'COMBO PERDIDO');
+    const bi = Math.floor(Math.random()*BAILS.length);
+    show(BAILS[bi], 'bail', 'COMBO PERDIDO');
+    big('fail', BIG_BAILS[bi], lost ? `combo x${lost} perdido` : 'no cayó plano');
     sfx('bail'); buzz([80,40,160]); shake = 6; burst(true);
     const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = 'on';
     return;
   }
   const now = performance.now();
   if (now > comboEnd) mult = 1;
-  const pts = Math.round((res.trick.pts + res.extra + Math.min(air, 1200)/4) * mult);
+  const isNew = !store.seen[res.trick.id];
+  const pts = Math.round((res.trick.pts + res.extra + Math.min(air, 1200)/4) * mult * (res.perfect ? 1.5 : 1));
   score += pts;
-  show(res.trick.name, '', `+${pts}`);
+  show(res.trick.name, '', res.perfect ? `PERFECTO +${pts}` : `+${pts}`);
+  const meta = [`+${pts}`, mult > 1 ? `combo x${mult}` : '', res.perfect ? 'perfecto +50%' : '', isNew ? 'truco nuevo' : ''].filter(Boolean).join(' · ');
+  big(res.perfect ? 'perfect' : 'clean', res.trick.name, meta, isNew);
+  if (isNew) setTimeout(() => sfx('unlock'), 120); else if (res.perfect) setTimeout(() => sfx('perfect'), 80);
   mult = Math.min(10, mult + 1); comboEnd = now + 5000;
   const m = $('mult'); m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 240);
   if (!store.seen[res.trick.id]) { store.seen[res.trick.id] = 1; renderMenu(); }
@@ -427,6 +490,7 @@ stage.addEventListener('pointerup', e => {
   const now = performance.now();
   if (now < busyUntil){ busyUntil = now + 300; landed({clean:false, trick:T.ollie, extra:0, roll:200, spin:40, pitch:0}, 0); return; }
   const ang = Math.atan2(-dy, dx)*180/Math.PI, long = dist > stage.clientWidth*.55;
+  const dev = Math.abs(((ang % 45) + 45) % 45 - 22.5), straight = dev > 22.5 - 7; // within 7° of an exact direction
   let roll = 0, spin = 0, pitch = 0;
   if (ang > 67.5 && ang <= 112.5) pitch = long ? 360 : 0;
   else if (ang > 22.5 && ang <= 67.5) { roll = -360; spin = 180; }
@@ -436,7 +500,7 @@ stage.addEventListener('pointerup', e => {
   else if (ang > -112.5 && ang <= -67.5) spin = long ? 360 : 180;
   else { pitch = 360; roll = 360; }
   busyUntil = now + 650; sfx('pop');
-  setTimeout(() => landed(classify(roll, spin, pitch, null), 450), 0);
+  setTimeout(() => landed(classify(roll, spin, pitch, null, straight), 450), 0);
 });
 
 // ---------- 3D scene ----------
