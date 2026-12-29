@@ -154,6 +154,50 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
 @keyframes shake{20%{translate:-9px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}100%{translate:0 0}}
 .big .cf{position:absolute;left:50%;top:45%;width:12px;height:12px;border:2px solid var(--ink);background:var(--c);animation:cf .95s ease-out forwards}
 @keyframes cf{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* ---- taller (board workshop) and pixel editor ---- */
+.arcade.alt2{background:var(--sun)}
+#taller{display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(180deg,var(--creamN) 0,#efe8da00 90px);touch-action:auto}
+#taller[hidden],#editor[hidden]{display:none}
+.thead{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:10px}
+.thead h2{margin:0;text-align:center;font:clamp(16px,5vw,22px)/1 Arcade,monospace;color:var(--ink);text-shadow:3px 3px 0 var(--orange)}
+.back{width:52px;height:52px;display:grid;place-items:center;padding:0;cursor:pointer;background:var(--paperN);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.back:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.tsheet{background:var(--paperN);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:12px;display:grid;gap:12px;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}
+.tsheet .seg{margin:0}
+.opts{display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;padding:2px 6px 10px 2px;scroll-snap-type:x proximity}
+.opt{flex:none;width:86px;display:grid;justify-items:center;gap:6px;padding:8px 4px 7px;cursor:pointer;scroll-snap-align:start;background:var(--creamN);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font:800 11px/1.15 system-ui,sans-serif;color:var(--ink)}
+.opt img{display:block;height:84px;width:auto;image-rendering:auto}
+.opt.w img{height:56px;margin:14px 0}
+.opt.px img{image-rendering:pixelated}
+.opt[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--paperN),0 0 0 6px var(--ink)}
+.opt .plus{width:44px;height:84px;display:grid;place-items:center;border:3px dashed var(--ink);border-radius:22px;font:20px Arcade,monospace}
+.opt.w .plus{height:56px;width:56px;border-radius:50%;margin:14px 0}
+.tinfo{margin:0;min-height:2.6em;font-size:14px;line-height:1.3;color:#222}
+.tinfo b{font-weight:800}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.trow .arcade{min-height:56px;font-size:11px}
+body.shop .hud,body.shop .foot,body.shop .big{visibility:hidden}
+#edTitle{font-size:clamp(12px,3.9vw,18px)}
+#editor{z-index:8;background:var(--creamN);overflow:hidden;touch-action:none}
+.edwrap{height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.edbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;min-height:0}
+#edStage{min-height:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);background:repeating-conic-gradient(#e6dfcf 0 25%,var(--paperN) 0 50%) 0 0/16px 16px}
+#edCanvas{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#edCanvas:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+.edctl{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding:0 6px 6px 0}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools button,.chip{min-height:44px;display:grid;place-items:center;padding:0;cursor:pointer;background:var(--paperN);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);font:800 12px system-ui,sans-serif;color:var(--ink)}
+.tools button[aria-pressed=true],.tools button[aria-checked=true]{background:var(--sun)}
+.tools button:disabled{opacity:.4}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.swc{aspect-ratio:1;min-height:40px;padding:0;cursor:pointer;border:3px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 var(--ink)}
+.swc[aria-pressed=true]{box-shadow:0 0 0 3px var(--paperN),0 0 0 6px var(--ink)}
+.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#edSave{min-height:58px}
+#editor.stack .edbody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+#editor.stack .pal{grid-template-columns:repeat(7,minmax(0,1fr))}
+#editor.stack .tools{grid-template-columns:repeat(8,minmax(0,1fr))}
+#editor.stack .swc{min-height:0}
 @media (prefers-reduced-motion:reduce){.big .card,.big .stamp,.big .cf{animation:none!important}.pill.alert .dot,#mult.bump{animation:none}#flash.on{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -182,6 +226,7 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
     <div class="spacer" aria-hidden="true"></div>
     <button class="arcade" id="playSensor">LANZAR EL MÓVIL</button>
     <button class="arcade alt" id="playTouch">MODO GESTOS</button>
+    <button class="arcade alt2" id="tallerBtn">TALLER · TU TABLA</button>
     <p id="sensorMsg" hidden></p>
     <div class="panel"><h2>CUIDADO</h2><p class="note">Juega encima de la cama o del sofá. Lánzalo a poca altura, con las dos manos debajo.</p></div>
     <div class="panel"><h2>AJUSTES</h2>
@@ -201,8 +246,44 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
   </div>
 </div>
 
+<div class="ov" id="taller" hidden>
+  <div class="thead"><button class="back" id="tBack" aria-label="Volver al menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></button><h2>TALLER</h2><span class="tpad"></span></div>
+  <div class="tsheet">
+    <div class="seg" id="tTabs"><button data-t="deck">Abajo</button><button data-t="wheel">Ruedas</button><button data-t="grip">Lija</button></div>
+    <div class="opts" id="tOpts" role="group" aria-label="Diseños"></div>
+    <p class="tinfo" id="tInfo"></p>
+    <div class="trow"><button class="arcade alt" id="tPaint">PINTAR 16-BIT</button><button class="arcade" id="tDone">LISTO</button></div>
+  </div>
+</div>
+
+<div class="ov" id="editor" hidden role="dialog" aria-label="Editor de pixel art">
+  <div class="edwrap">
+    <div class="thead"><button class="back" id="edClose" aria-label="Cerrar sin guardar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#111" stroke-width="3.5"/></svg></button><h2 id="edTitle">PINTA</h2><span class="tpad"></span></div>
+    <div class="edbody">
+      <div id="edStage"><canvas id="edCanvas" tabindex="0" aria-label="Lienzo de pixel art: flechas para moverte, espacio para pintar"></canvas></div>
+      <div class="edctl">
+        <div class="tools">
+          <button data-tool="pen" aria-label="Lápiz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z"/><path d="M13 7 L17 11"/></svg></button>
+          <button data-tool="erase" aria-label="Goma"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 20 L3 15 L13 5 L20 12 L12 20 Z"/><path d="M8 10 L15 17"/><path d="M12 20 H21"/></svg></button>
+          <button data-tool="fill" aria-label="Cubo de relleno"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 L20 12 L13 19 L4 10 Z"/><path d="M4 10 H20"/><path d="M20 15 C21.5 17 22 18 22 19 A2 2 0 0 1 18 19 C18 18 18.5 17 20 15 Z"/></svg></button>
+          <button data-tool="pick" aria-label="Cuentagotas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M14 4 L20 10"/><path d="M17 7 L7 17 L4 20 L3 21"/><path d="M15 3 C17 1 20 1 21 3 C23 4 23 7 21 9 Z"/></svg></button>
+          <button id="edMirror" role="switch" aria-label="Espejo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 V22" stroke-dasharray="3 3"/><path d="M9 6 L3 18 H9 Z"/><path d="M15 6 L21 18 H15 Z"/></svg></button>
+          <button id="edSize" aria-label="Tamaño del pincel">1 px</button>
+          <button id="edUndo" aria-label="Deshacer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L4 10 L9 15"/><path d="M4 10 H14 A6 6 0 0 1 14 22 H10"/></svg></button>
+          <button id="edClear" aria-label="Borrar todo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 7 H20"/><path d="M9 7 V4 H15 V7"/><path d="M6 7 L7 21 H17 L18 7"/></svg></button>
+        </div>
+        <div class="pal" id="edPal"></div>
+        <div class="tpls" id="edTpl"></div>
+      </div>
+    </div>
+    <button class="arcade" id="edSave">USAR ESTE DISEÑO</button>
+  </div>
+</div>
+
 <script type="module">
 import * as THREE from 'three';
+import { DECKS, WHEELS, GRIPS, SZ, BASE, PAL, deckCanvas, wheelCanvas, gripCanvas, deckThumb, wheelThumb, drawPixels, fontReady } from './look.js';
+import { openEditor } from './editor.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 {
 const $ = id => document.getElementById(id);
@@ -324,7 +405,7 @@ function big(kind, name, meta, isNew){
   clearTimeout(bigT); bigT = setTimeout(() => B.classList.add('out'), kind === 'fail' ? 1500 : 1800);
 }
 function landed(res, air){
-  replay(res);
+  replay(res, air);
   if (!res.clean){
     const lost = mult > 1 && performance.now() < comboEnd ? mult : 0;
     mult = 1; comboEnd = 0;
@@ -388,14 +469,18 @@ function sample(t, w, a, hasGyro){
   if (!(dt > 0)) return; if (dt > .1) dt = .1;
   const g = v3.len(a);
   const raw = Math.hypot(w[0], w[1], w[2]);
-  // gyro bias: learn it while the phone rests still
-  if (!M.air && Math.abs(g - 9.81) < .5 && raw < 8) for (let i = 0; i < 3; i++) M.bias[i] += (w[i] - M.bias[i])*.02;
+  // gyro bias: learn it while the phone rests still; faster when it is really still
+  if (!M.air && Math.abs(g - 9.81) < .5 && raw < 8){
+    const k = Math.abs(g - 9.81) < .25 && Math.hypot(w[0]-M.bias[0], w[1]-M.bias[1], w[2]-M.bias[2]) < 2.5 ? .06 : .02;
+    for (let i = 0; i < 3; i++) M.bias[i] += (w[i] - M.bias[i])*k;
+  }
   const wc = [w[0]-M.bias[0], w[1]-M.bias[1], w[2]-M.bias[2]];
   const wa = [(wc[0]+M.pw[0])/2, (wc[1]+M.pw[1])/2, (wc[2]+M.pw[2])/2]; M.pw = wc; // trapezoid
   const wm = v3.len(wc);
-  const spinRate = v3.dot(wa, M.u);
-  const wl = v3.len(wa);
-  if (wl > 1e-3) M.u = v3.norm(v3.rot(M.u, [-wa[0]/wl, -wa[1]/wl, -wa[2]/wl], wl*dt*Math.PI/180));
+  // spin is measured about "up" at the middle of the sample, not at its start
+  const wl = v3.len(wa), ax = wl > 1e-3 ? [-wa[0]/wl, -wa[1]/wl, -wa[2]/wl] : null, th = wl*dt*Math.PI/180;
+  const spinRate = v3.dot(wa, ax ? v3.rot(M.u, ax, th/2) : M.u);
+  if (ax) M.u = v3.norm(v3.rot(M.u, ax, th));
   if (!M.air && Math.abs(g - 9.81) < 1.2 && wm < 40) M.u = v3.norm([M.u[0]*.9 + a[0]/g*.1, M.u[1]*.9 + a[1]/g*.1, M.u[2]*.9 + a[2]/g*.1]);
   M.live = {g, w:wm};
   if (mode !== 'sensor') return;
@@ -417,11 +502,24 @@ function sample(t, w, a, hasGyro){
   M.roll += wa[1]*dt; M.pitch += wa[0]*dt; M.spin += spinRate*dt;
   M.minG = Math.min(M.minG, g); M.peakW = Math.max(M.peakW, wm);
   const air = t - M.t0;
-  if (wm < 120 && g > 6.5) { if (!M.calm) M.calm = t; } else M.calm = 0;
+  if (wm < 120 && g > 6.5){ if (!M.calm){ M.calm = t; M.ca = [0, 0, 0, 0]; } M.ca[0] += a[0]; M.ca[1] += a[1]; M.ca[2] += a[2]; M.ca[3]++; } else M.calm = 0;
   const caught = M.calm && t - M.calm > 60 && air > 150;
   if (caught || air > 3000){
     M.air = false; M.trig = 0;
-    const flight = air - 60, upz = M.u[2];
+    const flight = air - 60; let upz = M.u[2];
+    // gravity at the catch: the exact final tilt. The gyro counts the turns, the accelerometer
+    // fixes the last degrees, so scale error and drift of the gyro do not reach the result.
+    if (M.ca && M.ca[3] >= 3){
+      const c = [M.ca[0]/M.ca[3], M.ca[1]/M.ca[3], M.ca[2]/M.ca[3]], cg = v3.len(c);
+      if (cg > 7 && cg < 13){
+        const n = v3.norm(c), wrap = d => ((d % 360) + 540) % 360 - 180, D = 180/Math.PI;
+        upz = n[2]; M.u = n;
+        const ar = Math.atan2(-n[0], n[2])*D, ap = Math.atan2(n[1], n[2])*D;
+        const tol = M.peakW > 1800 ? 70 : 50; // a saturating gyro under-counts more
+        if (Math.abs(M.pitch) < 90){ const d = wrap(ar - M.roll); if (Math.abs(d) < tol) M.roll += d; }
+        if (Math.abs(M.roll) < 90){ const d = wrap(ap - M.pitch); if (Math.abs(d) < tol) M.pitch += d; }
+      }
+    }
     M.last = {air:Math.round(flight), roll:Math.round(M.roll), spin:Math.round(M.spin), pitch:Math.round(M.pitch), minG:M.minG.toFixed(1), peakW:Math.round(M.peakW), upz:upz.toFixed(2)};
     if (air > 3000 || M.minG >= 6 || flight < 120){ idle(); return; } // hand wobble, not a throw
     landed(classify(M.roll, M.spin, M.pitch, upz), flight);
@@ -432,7 +530,7 @@ function sample(t, w, a, hasGyro){
 function startApi(){
   if (M.api || !('Gyroscope' in window) || !('Accelerometer' in window)) return;
   try{
-    const gy = new Gyroscope({frequency:100}), acc = new Accelerometer({frequency:100});
+    const gy = new Gyroscope({frequency:200}), acc = new Accelerometer({frequency:200});
     let la = [0,0,9.81];
     acc.addEventListener('reading', () => { la = [acc.x, acc.y, acc.z]; });
     gy.addEventListener('reading', () => { M.apiLast = performance.now(); M.src = 'API'; const d = 180/Math.PI; sample(gy.timestamp || performance.now(), [gy.x*d, gy.y*d, gy.z*d], la, true); });
@@ -588,11 +686,7 @@ function canvasTex(w, h, draw, repeat){
   if (repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   return t;
 }
-const gripTex = canvasTex(256, 256, (x, w, h) => {
-  x.fillStyle = '#1a1a1c'; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 9000; i++){ const v = Math.random(); x.fillStyle = v < .5 ? '#2a2a2e' : v < .9 ? '#101012' : '#3a3a40'; x.fillRect(Math.random()*w, Math.random()*h, 1.4, 1.4); }
-}, true);
-gripTex.repeat.set(2.2, 2.2);
+const gripTex = canvasTex(256, 1024, (x, w, h) => gripCanvas(x.canvas, 'negra'));
 function drawGraphic(x, w, h){
   x.fillStyle = '#efe6d2'; x.fillRect(0, 0, w, h);
   // retro sun with cut bands
@@ -612,7 +706,8 @@ function drawGraphic(x, w, h){
   for (let i = 0; i < 90; i++){ const top = Math.random() < .5; x.fillRect(Math.random()*w, top ? Math.random()*h*.05 : h - Math.random()*h*.05, 1 + Math.random()*3, 2 + Math.random()*10); }
 }
 const gfxTex = canvasTex(256, 1024, drawGraphic);
-if (document.fonts) document.fonts.load('40px D14').then(() => { drawGraphic(gfxTex.image.getContext('2d'), 256, 1024); gfxTex.needsUpdate = true; }).catch(() => {});
+const wheelTex = canvasTex(256, 256, x => { x.fillStyle = BASE.wheel; x.fillRect(0, 0, 256, 256); });
+// the wheel's outer face on the other side of the board is the bottom cap: mirror it so the art reads the same way
 
 // --- materials ---
 const M3 = {
@@ -622,6 +717,10 @@ const M3 = {
   metal: new THREE.MeshStandardMaterial({color:0xc9ccd2, roughness:.26, metalness:1}),
   dark: new THREE.MeshStandardMaterial({color:0x8a8e96, roughness:.35, metalness:1}),
   wheel: new THREE.MeshStandardMaterial({color:0xefe6d2, roughness:.42, metalness:0}),
+  face: new THREE.MeshStandardMaterial({map:wheelTex, roughness:.42, metalness:0, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}),
+  shield: new THREE.MeshStandardMaterial({color:0x1c1d21, roughness:.5, metalness:.3}),
+  cup: new THREE.MeshStandardMaterial({color:0xf2c230, roughness:.55, metalness:0}),
+  ply: null,
   bush: new THREE.MeshStandardMaterial({color:0xff7a1a, roughness:.5, metalness:0})
 };
 
@@ -643,6 +742,10 @@ function bend(geo){
 }
 const shape = deckOutline();
 const deckGeo = new THREE.ExtrudeGeometry(shape, {depth:DT, bevelEnabled:true, bevelThickness:.012, bevelSize:.012, bevelSegments:2, curveSegments:1});
+{ // the caps take the whole grip canvas, nose at the top of the image
+  const p = deckGeo.attributes.position, uv = deckGeo.attributes.uv, g = deckGeo.groups[0];
+  for (let i = g.start; i < g.start + g.count; i++) uv.setXY(i, (p.getX(i) + DW/2)/DW, (p.getY(i) + DL/2)/DL);
+}
 deckGeo.rotateX(-Math.PI/2); deckGeo.translate(0, -DT/2, 0); bend(deckGeo);
 const gfxGeo = new THREE.ShapeGeometry(shape);
 gfxGeo.rotateX(Math.PI/2); gfxGeo.translate(0, -DT/2 - .016, 0);
@@ -650,6 +753,13 @@ gfxGeo.rotateX(Math.PI/2); gfxGeo.translate(0, -DT/2 - .016, 0);
 bend(gfxGeo);
 
 const board = new THREE.Group(); scene.add(board);
+// seven maple plies on the edge, one of them dyed, as on a real deck
+const plyTex = canvasTex(4, 70, (x, w, h) => {
+  const c = ['#e2bb84', '#c9965a', '#e8c48f', '#ff7a1a', '#e8c48f', '#c9965a', '#e2bb84'];
+  for (let i = 0; i < 7; i++){ x.fillStyle = c[i]; x.fillRect(0, i*10, w, 10); x.fillStyle = '#8a5d2c55'; x.fillRect(0, i*10, w, 1); }
+}, true);
+plyTex.magFilter = THREE.LinearFilter; plyTex.repeat.set(1, 1/(DT + .024)); plyTex.offset.set(0, -(1 - DT - .012)/(DT + .024));
+M3.wood.map = plyTex; M3.wood.color.set(0xffffff);
 const deck = new THREE.Mesh(deckGeo, [M3.grip, M3.wood]); deck.castShadow = true; board.add(deck);
 const gfx = new THREE.Mesh(gfxGeo, M3.gfx); board.add(gfx);
 // bolts on top
@@ -657,24 +767,111 @@ const boltGeo = new THREE.CylinderGeometry(.018, .018, .01, 10);
 for (const tz of [-.98, .98]) for (const bx of [-.1, .1]) for (const bz of [-.08, .08]){
   const b = new THREE.Mesh(boltGeo, M3.metal); b.position.set(bx, DT/2 + .016 + bendY(bx, tz + bz), tz + bz); board.add(b);
 }
-// trucks + wheels
-const cyl = (r, l, mat, seg = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); m.castShadow = true; return m; };
+// trucks + wheels, built from their real parts
+const WHEEL_MESH = [], SUSP = [];
+const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; return m; };
+const cylG = (r1, r2, h, seg = 24) => new THREE.CylinderGeometry(r1, r2, h, seg);
+// wheel: a lathe profile (r, along the axle) with a flat contact patch, rounded lips, a printed outer
+// face, a conical inner core and a sealed bearing in the middle
+const WR = .14, WW = .125;
+const wheelGeo = new THREE.LatheGeometry([
+  [.046, -WW/2 + .016], [.064, -WW/2 + .016], [.082, -WW/2 + .004], [.116, -WW/2], [.129, -WW/2 + .005], [.137, -WW/2 + .014],
+  [WR, -WW/2 + .028], [WR, WW/2 - .028], [.137, WW/2 - .014], [.129, WW/2 - .005], [.118, WW/2], [.047, WW/2]
+  ].map(([r, y]) => new THREE.Vector2(r, y)), 48);
+const faceGeo = new THREE.RingGeometry(.047, .118, 48, 1);
+{ const p = faceGeo.attributes.position, uv = faceGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, .5 + p.getX(i)/.236, .5 + p.getY(i)/.236); }
+faceGeo.rotateX(-Math.PI/2); faceGeo.translate(0, WW/2 + .0004, 0);
+function makeWheel(){
+  const g = new THREE.Group();
+  g.add(mesh(wheelGeo, M3.wheel));
+  g.add(mesh(faceGeo, M3.face, false));
+  const race = mesh(cylG(.046, .046, WW - .02, 28), M3.metal); g.add(race);                    // bearing outer race
+  const sh = mesh(cylG(.042, .042, .004, 28), M3.shield, false); sh.position.y = WW/2 - .008; g.add(sh); // rubber shield
+  const inner = mesh(cylG(.018, .018, .006, 20), M3.metal, false); inner.position.y = WW/2 - .007; g.add(inner); // inner race
+  return g;
+}
+const hex = (r, h) => cylG(r, r, h, 6);
 for (const tz of [-.98, .98]){
-  const t = new THREE.Group(); t.position.set(0, -DT/2 - .012 + bendY(0, tz), tz);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(.3, .03, .4), M3.dark); base.position.y = -.015; base.castShadow = true; t.add(base);
-  const bush = cyl(.06, .07, M3.bush, 16); bush.position.y = -.07; t.add(bush);
-  const hanger = cyl(.065, .56, M3.metal); hanger.rotation.z = Math.PI/2; hanger.position.y = -.14; t.add(hanger);
-  const axle = cyl(.022, .9, M3.dark, 12); axle.rotation.z = Math.PI/2; axle.position.y = -.15; t.add(axle);
+  const out = Math.sign(tz), t = new THREE.Group(); t.position.set(0, -DT/2 - .012 + bendY(0, tz), tz);
+  // baseplate with its four bolt holes, the kingpin boss and the pivot cup
+  const bp = new THREE.Shape(); { const w = .12, l = .16, r = .03;
+    bp.moveTo(-w + r, -l); bp.lineTo(w - r, -l); bp.quadraticCurveTo(w, -l, w, -l + r); bp.lineTo(w, l - r); bp.quadraticCurveTo(w, l, w - r, l);
+    bp.lineTo(-w + r, l); bp.quadraticCurveTo(-w, l, -w, l - r); bp.lineTo(-w, -l + r); bp.quadraticCurveTo(-w, -l, -w + r, -l); }
+  const bpG = new THREE.ExtrudeGeometry(bp, {depth:.022, bevelEnabled:true, bevelThickness:.006, bevelSize:.006, bevelSegments:2, curveSegments:4});
+  bpG.rotateX(Math.PI/2); t.add(mesh(bpG, M3.dark));
+  for (const bx of [-.1, .1]) for (const bz of [-.08, .08]){ const n = mesh(hex(.016, .012), M3.metal, false); n.position.set(bx, -.032, bz + bendY(bx, tz + bz)*0); t.add(n); }
+  // the kingpin leans toward the middle of the board; the hanger hangs on it between two bushings
+  const kp = new THREE.Group(); kp.position.set(0, -.03, -out*.045); kp.rotation.x = out*.62; t.add(kp);
+  const boss = mesh(cylG(.05, .056, .05, 24), M3.dark); boss.position.y = -.02; kp.add(boss);
+  const pin = mesh(cylG(.013, .013, .2, 12), M3.metal); pin.position.y = -.11; kp.add(pin);
+  const nut = mesh(hex(.026, .024), M3.metal); nut.position.y = -.215; kp.add(nut);
+  const wTop = mesh(cylG(.05, .05, .006, 24), M3.metal, false); wTop.position.y = -.048; kp.add(wTop);
+  const b1 = mesh(cylG(.042, .046, .036, 20), M3.bush); b1.position.y = -.069; kp.add(b1);
+  const b2 = mesh(cylG(.044, .038, .032, 20), M3.bush); b2.position.y = -.17; kp.add(b2);
+  const cup = mesh(cylG(.036, .036, .02, 20), M3.metal); cup.position.y = -.19; kp.add(cup);
+  const pc = mesh(cylG(.03, .034, .04, 20), M3.dark); pc.position.set(0, -.03, out*.1); pc.rotation.x = out*.75; t.add(pc); // pivot cup seat
+  const pcu = mesh(cylG(.024, .024, .018, 16), M3.cup, false); pcu.position.set(0, -.052, out*.083); pcu.rotation.x = out*.75; t.add(pcu);
+  // suspension: everything below the bushings moves together when the board lands
+  const sus = new THREE.Group(); t.add(sus); SUSP.push(sus);
+  // hanger: a tapered wing, thick at the middle where it grips the bushings, thin at the axle ends
+  const hs = new THREE.Shape();
+  hs.moveTo(-.33, -.022); hs.lineTo(-.33, .014); hs.quadraticCurveTo(-.2, .03, -.08, .058); hs.quadraticCurveTo(0, .078, .08, .058);
+  hs.quadraticCurveTo(.2, .03, .33, .014); hs.lineTo(.33, -.022); hs.quadraticCurveTo(.2, -.034, .07, -.06); hs.quadraticCurveTo(0, -.076, -.07, -.06); hs.quadraticCurveTo(-.2, -.034, -.33, -.022);
+  const hG = new THREE.ExtrudeGeometry(hs, {depth:.07, bevelEnabled:true, bevelThickness:.012, bevelSize:.01, bevelSegments:3, curveSegments:8});
+  hG.translate(0, 0, -.035);
+  const hanger = mesh(hG, M3.metal); hanger.position.y = -.155; sus.add(hanger);
+  const ring = mesh(new THREE.TorusGeometry(.046, .016, 10, 24), M3.metal); ring.position.set(0, -.118, -out*.11); ring.rotation.x = Math.PI/2 + out*.62; sus.add(ring);
+  const arm = mesh(cylG(.016, .024, .15, 12), M3.metal); arm.position.set(0, -.1, out*.05); arm.rotation.x = out*.75; sus.add(arm); // pivot arm
+  const axle = mesh(cylG(.012, .012, .97, 12), M3.metal); axle.rotation.z = Math.PI/2; axle.position.y = -.155; sus.add(axle);
   for (const sx of [-1, 1]){
-    const wh = cyl(.15, .13, M3.wheel, 32); wh.rotation.z = Math.PI/2; wh.position.set(sx*.4, -.15, 0); t.add(wh);
-    const hub = cyl(.065, .135, M3.metal, 20); hub.rotation.z = Math.PI/2; hub.position.set(sx*.4, -.15, 0); t.add(hub);
+    const wh = makeWheel(); wh.rotation.z = -sx*Math.PI/2; wh.position.set(sx*.405, -.155, 0); sus.add(wh); WHEEL_MESH.push(wh);
+    for (const [px, geo] of [[.339, cylG(.03, .03, .006, 20)], [.471, cylG(.024, .024, .006, 16)], [.484, hex(.02, .02)]]){
+      const m = mesh(geo, M3.metal, false); m.rotation.z = Math.PI/2; m.position.set(sx*px, -.155, 0); sus.add(m);
+    }
   }
   board.add(t);
 }
 // exact floor contact: the height that puts the board's lowest vertex on y = 0
 const _box = new THREE.Box3();
 function floorY(){ board.position.y = 0; board.updateMatrixWorld(true); _box.setFromObject(board, true); return -_box.min.y; }
-const REST_Y = floorY(); // on its wheels
+let REST_Y = floorY(); // on its wheels
+
+// ---------- board looks: deck bottom, wheels and grip ----------
+store.look = Object.assign({deck:'pf', wheel:'serie', grip:'negra'}, store.look);
+store.px = Object.assign({deck:null, wheel:null, grip:null}, store.px);
+const SERIE = {id:'serie', name:'De serie', info:'52 mm · 99A · clásica', tread:BASE.wheel, svg:''};
+const OPTS = {
+  deck: [{id:'pf', name:'PocketFlip', info:'La tabla de serie: sol en franjas y barras de grafito.'}, ...DECKS],
+  wheel: [SERIE, ...WHEELS],
+  grip: GRIPS
+};
+const MM = id => { const d = OPTS.wheel.find(o => o.id === id); const m = d && /(\d+) mm/.exec(d.info); return m ? +m[1] : 52; };
+let lookJob = 0;
+async function applyLook(){
+  const job = ++lookJob, L = store.look, P = store.px;
+  // deck bottom
+  const dc = document.createElement('canvas'); dc.width = 256; dc.height = 1024;
+  if (L.deck === 'pf'){ if (document.fonts) await document.fonts.load('40px D14').catch(() => {}); drawGraphic(dc.getContext('2d'), 256, 1024); } else await deckCanvas(dc, L.deck, P.deck).catch(() => {});
+  // wheels
+  const wc = document.createElement('canvas'); wc.width = wc.height = 256;
+  let tread = BASE.wheel;
+  if (L.wheel === 'serie'){ const x = wc.getContext('2d'); x.fillStyle = BASE.wheel; x.fillRect(0, 0, 256, 256); x.fillStyle = '#d9cfba'; x.beginPath(); x.arc(128, 128, 62, 0, 7); x.fill(); }
+  else tread = await wheelCanvas(wc, L.wheel, P.wheel).catch(() => BASE.wheel);
+  // grip
+  const gc = document.createElement('canvas'); gc.width = 256; gc.height = 1024; gripCanvas(gc, L.grip, P.grip);
+  if (job !== lookJob) return;
+  const put = (tex, c, flip) => { const x = tex.image.getContext('2d'); x.save(); x.clearRect(0, 0, c.width, c.height); if (flip){ x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(c, 0, 0); x.restore(); tex.needsUpdate = true; };
+  put(gfxTex, dc); put(gripTex, gc); put(wheelTex, wc);
+  const px = L.deck === 'custom' || L.grip === 'custom' || L.wheel === 'custom';
+  for (const t of [gfxTex, gripTex, wheelTex]){ t.magFilter = px ? THREE.NearestFilter : THREE.LinearFilter; t.needsUpdate = true; }
+  M3.wheel.color.set(tread);
+  // a bigger wheel lifts the board: rest height and framing come from the real geometry again
+  const k = MM(L.wheel)/52, wide = L.wheel === 'menta' ? 1.25 : 1;
+  for (const w of WHEEL_MESH) w.scale.set(k, wide, k);
+  const keep = board.quaternion.clone(), y = board.position.y;
+  board.quaternion.identity(); REST_Y = floorY(); board.quaternion.copy(keep); board.position.y = y;
+  size();
+}
 
 // camera framing: keep the board (also when turned sideways) inside the screen
 function size(){
@@ -695,12 +892,15 @@ let anim = null, shake = 0, settle = null, baseSpin = 0;
 const qS = new THREE.Quaternion(), qR = new THREE.Quaternion(), qP = new THREE.Quaternion();
 const AX = {x:new THREE.Vector3(1, 0, 0), y:new THREE.Vector3(0, 1, 0), z:new THREE.Vector3(0, 0, 1)};
 function pose(q, roll, spin, pitch){ qS.setFromAxisAngle(AX.y, spin*DEG); qR.setFromAxisAngle(AX.z, roll*DEG); qP.setFromAxisAngle(AX.x, pitch*DEG); return q.copy(qS).multiply(qR).multiply(qP); }
-function replay(res){
+function replay(res, air){
   // clean tricks finish exactly square; bails finish where the phone really ended up
   const end = res.clean
     ? {roll:Math.round((res.roll || 0)/360)*360, spin:Math.round((res.spin || 0)/180)*180, pitch:Math.round((res.pitch || 0)/360)*360}
     : {roll:res.roll || 0, spin:res.spin || 0, pitch:res.pitch || 0};
-  anim = {t0:performance.now(), end, bail:!res.clean, from:board.quaternion.clone()};
+  // replay as long as the real throw (within limits) and as high as that flight time gives
+  const T = Math.max(600, Math.min(950, (air || 640)*.95)), fly = (T - POP)/1000;
+  setComp(0);
+  anim = {t0:performance.now(), end, bail:!res.clean, from:board.quaternion.clone(), T, H:Math.min(1.9, G_VIS*fly*fly/8)};
   settle = null;
 }
 // the nearest pose a board can really lie in: on its wheels, on either side, or upside down
@@ -717,40 +917,59 @@ function restPose(q){
   return best;
 }
 const easeIn = t => t*t;
+const smooth = t => t*t*(3 - 2*t);
+const POP = 80, G_VIS = 32; // tail snap (ms) and the scene's gravity (units/s²)
+let comp = 0; // truck suspension travel
+function setComp(c){ comp = c; for (const s of SUSP) s.position.y = c; }
 function burst(bail){ shake = bail ? .22 : .06; }
 const ease = t => 1 - Math.pow(1 - t, 3);
 const tmpQ = new THREE.Quaternion(), restQ = new THREE.Quaternion();
-let menuSpin = 0, last = performance.now();
+let menuSpin = 0, last = performance.now(), tTab = null;
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _a = new THREE.Vector3(), _u = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4();
 function frame(now){
   const dt = Math.min(.05, (now - last)/1000); last = now;
-  if (anim){
-    const t = Math.min(1, (now - anim.t0)/720), e = ease(t);
-    if (!anim.fall){
-      // in the air: never lower than the point where the lowest vertex touches the floor
-      pose(board.quaternion, anim.end.roll*e, baseSpin + anim.end.spin*e, anim.end.pitch*e);
-      const arc = REST_Y + Math.sin(Math.PI*t)*1.3;
-      board.position.y = Math.max(arc, floorY());
-      if (t === 1){
+  if (anim && !anim.fall && !anim.land){
+    const ms = now - anim.t0, E = anim.end;
+    if (ms < POP){
+      // pop: the tail snaps down and the nose comes up; the floor keeps the tail on the ground
+      const u = ms/POP;
+      pose(board.quaternion, 0, baseSpin, 16*smooth(u));
+      board.position.y = REST_Y;
+    } else {
+      // flight: a real parabola; the flip turns at a steady rate and the pop levels out like an ollie
+      const tA = Math.min(1, (ms - POP)/(anim.T - POP)), e = .45*tA + .55*smooth(tA), lift = 16*(1 - smooth(Math.min(1, tA/.42)));
+      pose(board.quaternion, E.roll*e, baseSpin + E.spin*e, E.pitch*e + lift);
+      board.position.y = REST_Y + anim.H*4*tA*(1 - tA);
+      if (tA === 1){
         if (anim.bail){
           // it came down crooked: tip over onto its wheels, its side or its back, and touch the floor exactly
-          const rest = restPose(board.quaternion), y0 = board.position.y;
+          const rest = restPose(board.quaternion), y0 = Math.max(board.position.y, floorY());
           board.quaternion.copy(rest); const ry = floorY();
-          anim.fall = {t0:now, from:pose(new THREE.Quaternion(), anim.end.roll, baseSpin + anim.end.spin, anim.end.pitch), rest, y0, ry};
+          anim.fall = {t0:now, from:pose(new THREE.Quaternion(), E.roll, baseSpin + E.spin, E.pitch), rest, y0, ry};
           board.quaternion.copy(anim.fall.from); board.position.y = y0;
-        } else { baseSpin = (baseSpin + anim.end.spin) % 360; pose(board.quaternion, 0, baseSpin, 0); board.position.y = REST_Y; anim = null; }
+        } else {
+          baseSpin = (baseSpin + E.spin) % 360; pose(board.quaternion, 0, baseSpin, 0); board.position.y = REST_Y;
+          anim.land = now;
+        }
       }
-    } else {
-      const f = anim.fall, u = Math.min(1, (now - f.t0)/360);
-      board.quaternion.copy(f.from).slerp(f.rest, easeIn(u));
-      const drop = f.y0 + (f.ry - f.y0)*easeIn(u);
-      if (u < 1) board.position.y = Math.max(drop, floorY());
-      else {
-        // a small bounce on impact, then it lies still
-        const b = Math.min(1, (now - f.t0 - 360)/200);
-        if (!f.hit){ f.hit = true; shake = Math.max(shake, .14); }
-        board.position.y = f.ry + Math.sin(Math.PI*b)*.07*(1 - b);
-        if (now - f.t0 > 1250){ settle = {t0:now, from:f.rest.clone(), y:f.ry}; anim = null; }
-      }
+    }
+  } else if (anim && anim.land){
+    // landing: the bushings take the hit, the deck dips while the wheels stay on the floor, then rebound
+    const u = Math.min(1, (now - anim.land)/320), c = .034*Math.sin(Math.PI*Math.min(1, u*1.6))*(u < .62 ? 1 : 0) - .008*Math.sin(Math.PI*Math.max(0, (u - .62)/.38));
+    setComp(c); board.position.y = REST_Y - c;
+    if (u === 1){ setComp(0); board.position.y = REST_Y; anim = null; }
+  } else if (anim){
+    // bail: falls under gravity onto its resting face, then two bounces that lose most of their height
+    const f = anim.fall, u = Math.min(1, (now - f.t0)/360);
+    board.quaternion.copy(f.from).slerp(f.rest, easeIn(u));
+    const drop = f.y0 + (f.ry - f.y0)*easeIn(u);
+    if (u < 1) board.position.y = drop;
+    else {
+      const b = now - f.t0 - 360;
+      if (!f.hit){ f.hit = true; shake = Math.max(shake, .14); }
+      const hop = b < 220 ? .08*Math.sin(Math.PI*b/220) : b < 340 ? .022*Math.sin(Math.PI*(b - 220)/120) : 0;
+      board.position.y = f.ry + hop;
+      if (now - f.t0 > 1250){ settle = {t0:now, from:f.rest.clone(), y:f.ry}; anim = null; }
     }
   } else if (settle){
     // hop back onto the wheels, clear of the floor the whole way
@@ -759,11 +978,34 @@ function frame(now){
     const yy = settle.y + (REST_Y - settle.y)*e + Math.sin(Math.PI*t)*.5;
     board.position.y = t < 1 ? Math.max(yy, floorY()) : REST_Y;
     if (t === 1){ settle = null; baseSpin = 0; }
+  } else if (!mode && tTab){
+    // workshop: turn the board to show the part being chosen, easing between views
+    baseSpin = 0; menuSpin += dt*.5; const sway = Math.sin(menuSpin*.9)*22;
+    if (tTab === 'deck') pose(tmpQ, 180, sway, -8);
+    else if (tTab === 'wheel'){ // stood up on its tail, the axles pointing at the camera so the wheel faces read flat
+      _a.copy(camera.position).sub(board.position).normalize();
+      _u.set(0, 1, 0).addScaledVector(_a, -_a.y).normalize();
+      _m.makeBasis(_a, _b.crossVectors(_u, _a), _u); tmpQ.setFromRotationMatrix(_m);
+      qS.setFromAxisAngle(_u, sway*.8*DEG); tmpQ.premultiply(qS);
+    }
+    else pose(tmpQ, 0, sway, -14);
+    board.quaternion.slerp(tmpQ, 1 - Math.pow(.002, dt));
+    // float it in the free band between the header and the sheet, nearer the camera for the wheels
+    const k = 1 - Math.pow(.01, dt), sh = $('taller').querySelector('.tsheet').getBoundingClientRect();
+    const ny = 1 - 2*((70 + sh.top)/2)/innerHeight;
+    _v.set(0, ny, .5).unproject(camera).sub(camera.position).normalize();
+    _w.copy(camera.position).addScaledVector(_v, camera.position.length()*.8);
+    board.position.lerp(_w, k);
   } else if (!mode){
     baseSpin = 0; menuSpin += dt*.5; pose(board.quaternion, Math.sin(menuSpin*.7)*18, menuSpin/DEG, -12); board.position.y = REST_Y + .9 + Math.sin(menuSpin*1.3)*.08;
   } else {
-    board.position.y += (REST_Y - board.position.y)*.2;
+    // playing, nothing in the air: settle flat onto all four wheels
+    pose(tmpQ, 0, baseSpin, 0); board.quaternion.slerp(tmpQ, 1 - Math.pow(.0005, dt));
+    board.position.y += (REST_Y - board.position.y)*(1 - Math.pow(.0005, dt));
   }
+  if (mode || !tTab){ const k = 1 - Math.pow(.002, dt); board.position.x *= 1 - k; board.position.z *= 1 - k; }
+  // whatever the pose, no vertex of the board ever goes below the floor
+  { const y = board.position.y, f = floorY(); board.position.y = Math.max(y, f); }
   // camera shake
   const sx = (Math.random() - .5)*shake, sz = (Math.random() - .5)*shake; shake *= .85;
   camera.position.x = sx; camera.lookAt(sx*.5, .75, sz*.5);
@@ -793,6 +1035,53 @@ $('playSensor').onclick = startSensor;
 $('playTouch').onclick = () => begin('touch');
 $('menuBtn').onclick = () => { mode = null; renderMenu(); $('menu').hidden = false; idle(); };
 renderMenu();
+
+// ---------- workshop: pick or paint the deck bottom, wheels and grip ----------
+const thumbs = {};
+const pxThumb = (t, px) => { const {w, h} = SZ[t], c = document.createElement('canvas'); c.width = w*4; c.height = h*4; drawPixels(c.getContext('2d'), t, px, c.width, c.height);
+  if (t !== 'wheel') return c.toDataURL();
+  const o = document.createElement('canvas'); o.width = o.height = 96; const x = o.getContext('2d'); x.beginPath(); x.arc(48, 48, 47, 0, 7); x.clip(); x.drawImage(c, 0, 0); return o.toDataURL(); };
+function deckShapeURL(src){ // a 256x1024 texture cut to the deck outline for a thumbnail
+  const c = document.createElement('canvas'); c.width = 64; c.height = 244; const x = c.getContext('2d');
+  x.beginPath(); x.roundRect(1.5, 1.5, 61, 241, 30.5); x.save(); x.clip(); x.drawImage(src, 0, 0, 64, 244); x.restore();
+  x.lineWidth = 3; x.strokeStyle = '#111'; x.stroke(); return c.toDataURL();
+}
+async function makeThumbs(){
+  await fontReady;
+  const pf = document.createElement('canvas'); pf.width = 256; pf.height = 1024;
+  if (document.fonts) await document.fonts.load('40px D14').catch(() => {});
+  drawGraphic(pf.getContext('2d'), 256, 1024); thumbs['deck:pf'] = deckShapeURL(pf);
+  for (const d of DECKS) thumbs['deck:' + d.id] = deckThumb(d);
+  for (const d of OPTS.wheel) thumbs['wheel:' + d.id] = d.id === 'serie'
+    ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#efe6d2" stroke="#111" stroke-width="4"/><circle cx="60" cy="60" r="29" fill="#d9cfba"/></svg>')
+    : wheelThumb(d);
+  for (const g of GRIPS){ const c = document.createElement('canvas'); c.width = 256; c.height = 1024; g.draw(c.getContext('2d'), 256, 1024); thumbs['grip:' + g.id] = deckShapeURL(c); }
+}
+const thumbsReady = makeThumbs();
+let tView = 'deck';
+function customThumb(t){ const px = store.px[t]; if (!px) return null; return t === 'wheel' ? pxThumb(t, px) : deckShapeURL((() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; (t === 'grip' ? gripCanvas : deckCanvas)(c, 'custom', px); return c; })()); }
+function renderTaller(){
+  for (const b of $('tTabs').children) b.setAttribute('aria-pressed', b.dataset.t === tView);
+  const t = tView, cur = store.look[t], ct = customThumb(t), w = t === 'wheel' ? ' w' : '';
+  $('tOpts').innerHTML = OPTS[t].map(o => `<button class="opt${w}" data-id="${o.id}" aria-pressed="${o.id === cur}"><img alt="" src="${thumbs[t + ':' + o.id] || ''}">${o.name}</button>`).join('')
+    + `<button class="opt px${w}" data-id="custom" aria-pressed="${cur === 'custom'}">${ct ? `<img alt="" src="${ct}">` : '<span class="plus" aria-hidden="true">+</span>'}Tu pixel art</button>`;
+  const o = OPTS[t].find(o => o.id === cur);
+  $('tInfo').innerHTML = o ? `<b>${o.name}</b> · ${o.info}` : store.px[t] ? '<b>Tu pixel art</b> · pintado por ti, pixel a pixel.' : '<b>Tu pixel art</b> · toca PINTAR para empezar.';
+  const sel = $('tOpts').querySelector('[aria-pressed=true]'); if (sel) sel.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function paint(){
+  openEditor(tView, store.px[tView], px => { store.px[tView] = px; store.look[tView] = 'custom'; save(); applyLook(); renderTaller(); sfx('pop'); });
+}
+$('tallerBtn').onclick = async () => { $('menu').hidden = true; $('taller').hidden = false; tTab = tView; document.body.classList.add('shop'); await thumbsReady; renderTaller(); };
+$('tBack').onclick = $('tDone').onclick = () => { $('taller').hidden = true; $('menu').hidden = false; tTab = null; document.body.classList.remove('shop'); };
+$('tTabs').onclick = e => { const t = e.target.dataset && e.target.dataset.t; if (t){ tView = tTab = t; renderTaller(); } };
+$('tOpts').onclick = e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  if (b.dataset.id === 'custom' && !store.px[tView]){ paint(); return; }
+  store.look[tView] = b.dataset.id; save(); applyLook(); renderTaller(); sfx('pop');
+};
+$('tPaint').onclick = paint;
+applyLook();
 }
 </script>
 </body>
