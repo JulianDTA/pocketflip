@@ -12,6 +12,8 @@ la release más reciente (`Releases → PocketFlip 1.0.N → PocketFlip-1.0.N.ap
 ## Estructura
 
 - `www/index.html`: el juego completo (HTML + JS, sin dependencias).
+- `www/tex/`: texturas 16-bit del spot (paleta de 20 colores, Bayer 4x4). Cómo se hacen y cómo meter las tuyas: `art/README.md`.
+- `art/` y `tools/`: manifiesto de texturas, paleta, generador y conversor (Python + Pillow + numpy).
 - `android/`: proyecto Android generado con Capacitor (orientación fija en vertical).
 - `.github/workflows/android.yml`: compila y publica el APK.
 

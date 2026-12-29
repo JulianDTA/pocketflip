@@ -1,0 +1,117 @@
+{
+  "paleta": 20,
+  "texturas": [
+    {
+      "archivo": "asfalto_grind.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "alfa": false,
+      "rango_luma": 0.426,
+      "desv_luma": 0.123,
+      "colores_usados": 11,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "concreto_plaza.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "alfa": false,
+      "rango_luma": 0.224,
+      "desv_luma": 0.094,
+      "colores_usados": 9,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "coping_oxido.png",
+      "tamano": [
+        16,
+        64
+      ],
+      "alfa": false,
+      "rango_luma": 0.835,
+      "desv_luma": 0.261,
+      "colores_usados": 13,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "decal_grieta.png",
+      "tamano": [
+        64,
+        64
+      ],
+      "alfa": true,
+      "rango_luma": 0.133,
+      "desv_luma": 0.047,
+      "colores_usados": 4,
+      "poco_contraste": true
+    },
+    {
+      "archivo": "decal_mancha.png",
+      "tamano": [
+        64,
+        64
+      ],
+      "alfa": true,
+      "rango_luma": 0.125,
+      "desv_luma": 0.05,
+      "colores_usados": 5,
+      "poco_contraste": true
+    },
+    {
+      "archivo": "decal_sticker.png",
+      "tamano": [
+        32,
+        32
+      ],
+      "alfa": true,
+      "rango_luma": 0.898,
+      "desv_luma": 0.397,
+      "colores_usados": 6,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "ladrillo_tags.png",
+      "tamano": [
+        256,
+        128
+      ],
+      "alfa": false,
+      "rango_luma": 0.765,
+      "desv_luma": 0.189,
+      "colores_usados": 17,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "ledge_cera.png",
+      "tamano": [
+        128,
+        64
+      ],
+      "alfa": false,
+      "rango_luma": 0.827,
+      "desv_luma": 0.293,
+      "colores_usados": 13,
+      "poco_contraste": false
+    },
+    {
+      "archivo": "rampa_metal.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "alfa": false,
+      "rango_luma": 0.682,
+      "desv_luma": 0.156,
+      "colores_usados": 15,
+      "poco_contraste": false
+    }
+  ],
+  "poco_contraste": [
+    "decal_grieta.png",
+    "decal_mancha.png"
+  ]
+}

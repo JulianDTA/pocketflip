@@ -1,0 +1,208 @@
+{
+  "proyecto": "PocketFlip",
+  "resolucion_base": "128x128 (256x128 para la textura héroe de ladrillo)",
+  "densidad": "32 texeles por unidad del mundo; la tabla mide 3.2 unidades",
+  "filtrado": "magFilter Nearest, minFilter NearestMipmapLinear, sin suavizado; material sin luz (MeshBasicMaterial, toneMapped:false)",
+  "paleta": [
+    {
+      "hex": "#0e0f12",
+      "uso": "tinta"
+    },
+    {
+      "hex": "#1d1f24",
+      "uso": "asfalto 1"
+    },
+    {
+      "hex": "#2c2f36",
+      "uso": "asfalto 2"
+    },
+    {
+      "hex": "#3d4149",
+      "uso": "asfalto 3"
+    },
+    {
+      "hex": "#525760",
+      "uso": "gris 4"
+    },
+    {
+      "hex": "#6b7078",
+      "uso": "concreto 5"
+    },
+    {
+      "hex": "#878c93",
+      "uso": "concreto 6"
+    },
+    {
+      "hex": "#a5a9ae",
+      "uso": "concreto 7"
+    },
+    {
+      "hex": "#c3c5c6",
+      "uso": "concreto 8"
+    },
+    {
+      "hex": "#e4e2dc",
+      "uso": "cera / pulido"
+    },
+    {
+      "hex": "#f7f4ea",
+      "uso": "blanco sticker"
+    },
+    {
+      "hex": "#9aa6b4",
+      "uso": "acero frío"
+    },
+    {
+      "hex": "#3a332c",
+      "uso": "aceite"
+    },
+    {
+      "hex": "#5a2a22",
+      "uso": "ladrillo oscuro"
+    },
+    {
+      "hex": "#8c3b2b",
+      "uso": "ladrillo"
+    },
+    {
+      "hex": "#b5573a",
+      "uso": "ladrillo claro"
+    },
+    {
+      "hex": "#a4521f",
+      "uso": "óxido"
+    },
+    {
+      "hex": "#f2c230",
+      "uso": "amarillo bordillo"
+    },
+    {
+      "hex": "#ff6a1a",
+      "uso": "grafiti naranja"
+    },
+    {
+      "hex": "#2fcf9c",
+      "uso": "grafiti menta"
+    }
+  ],
+  "regla_decals": "Alfa limpio: solo 0 o 255, sin semitransparencias ni halo blanco. Los bordes suaves se hacen con Bayer 4x4 sobre el alfa (píxeles sueltos opacos), y el RGB de los píxeles transparentes se rellena con el color del borde opaco más cercano para que el mipmapping no saque un contorno claro. En el juego: alphaTest 0.5. Se dibujan sobre fondo transparente, nunca sobre blanco.",
+  "texturas": [
+    {
+      "id": "concreto_plaza",
+      "superficie": "suelo de plaza (losas de 4x4 u.)",
+      "archivo": "tex/concreto_plaza.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "tileable_x": true,
+      "tileable_y": true,
+      "prompt_en": "Pour-in-place skate plaza concrete slab, one slab per tile with the expansion joint on the tile border, hairline cracks, minor chipping along seams, cool slate gray tones, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "1 baldosa = 4 unidades del mundo (32 texeles por unidad). Las juntas van en u=0 y v=0: alinear el borde de la malla con una junta (en el juego, el ledge y el borde delantero)."
+    },
+    {
+      "id": "asfalto_grind",
+      "superficie": "calle alrededor del spot",
+      "archivo": "tex/asfalto_grind.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "tileable_x": true,
+      "tileable_y": true,
+      "prompt_en": "Dark charcoal street asphalt, subtle aggregate grain, faint oil stains, dark rubber skid marks, short wax grind scuffs, worn white road line, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "4 unidades por baldosa. Las marcas de goma van casi horizontales: orientar u a lo largo de la calle."
+    },
+    {
+      "id": "rampa_metal",
+      "superficie": "quarter pipe de chapa",
+      "archivo": "tex/rampa_metal.png",
+      "tamano": [
+        128,
+        128
+      ],
+      "tileable_x": true,
+      "tileable_y": true,
+      "prompt_en": "Brushed galvanized steel skate ramp plating, horizontal plate seams every quarter tile with rows of rivets, subtle rust streaks running down from the corners, scratched deck marks, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "u a lo ancho de la rampa, v a lo largo del arco (longitud de arco / 4). El óxido cae hacia v decreciente: v=1 arriba."
+    },
+    {
+      "id": "ladrillo_tags",
+      "superficie": "muro / jardinera de ladrillo",
+      "archivo": "tex/ladrillo_tags.png",
+      "tamano": [
+        256,
+        128
+      ],
+      "tileable_x": true,
+      "tileable_y": true,
+      "prompt_en": "Worn red-brown brick wall in running bond, layered abstract graffiti tags with black outlines and drips, faded skate stickers, peeling white paint patches, gritty urban vibe, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "Textura héroe: 8x4 unidades. Hileras de 16 px; el grafiti cruza los bordes y repite. Para un muro bajo, usar la parte de arriba (v de 1-h/4 a 1)."
+    },
+    {
+      "id": "ledge_cera",
+      "superficie": "bordillo / ledge pintado",
+      "archivo": "tex/ledge_cera.png",
+      "tamano": [
+        128,
+        64
+      ],
+      "tileable_x": true,
+      "tileable_y": false,
+      "prompt_en": "Painted curb ledge atlas: top strip of waxed concrete with heavy white wax buildup and grind grooves, side strip with yellow and black diagonal paint, chipped paint exposing concrete, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "Atlas: filas 0-23 (v 1 a 0.625) = cara superior; filas 24-63 (v 0.625 a 0) = cara lateral. u a lo largo del ledge, 4 unidades por repetición."
+    },
+    {
+      "id": "coping_oxido",
+      "superficie": "coping de tubo",
+      "archivo": "tex/coping_oxido.png",
+      "tamano": [
+        16,
+        64
+      ],
+      "tileable_x": true,
+      "tileable_y": true,
+      "prompt_en": "Industrial steel coping pipe unwrapped, dark gunmetal base, orange rust patina, shiny polished silver grind band down the middle, 16-bit retro game texture, early-2000s console skatepark aesthetic, crisp pixel art, ordered dithering, high contrast, flat albedo lighting, no baked shadows, no depth of field, seamless tileable texture, orthographic top-down UV",
+      "notas_uv": "x = alrededor del tubo (16 px), y = a lo largo (64 px = 2 unidades). La banda pulida está en u=0.5: girar el cilindro para que quede arriba."
+    },
+    {
+      "id": "decal_mancha",
+      "superficie": "decal: mancha de aceite",
+      "archivo": "tex/decal_mancha.png",
+      "tamano": [
+        64,
+        64
+      ],
+      "tileable_x": false,
+      "tileable_y": false,
+      "prompt_en": "Single dark oil stain decal, irregular outline, transparent background, 16-bit pixel art, ordered dithering on the soft edge, flat albedo",
+      "notas_uv": "Plano de 1.2 unidades sobre el suelo, polygonOffset para no pelear con el concreto."
+    },
+    {
+      "id": "decal_grieta",
+      "superficie": "decal: grieta",
+      "archivo": "tex/decal_grieta.png",
+      "tamano": [
+        64,
+        64
+      ],
+      "tileable_x": false,
+      "tileable_y": false,
+      "prompt_en": "Single branching concrete crack decal, 1 px dark lines, transparent background, 16-bit pixel art, flat albedo",
+      "notas_uv": "Plano de 2 unidades. Rotarlo o voltearlo para variar."
+    },
+    {
+      "id": "decal_sticker",
+      "superficie": "decal: sticker",
+      "archivo": "tex/decal_sticker.png",
+      "tamano": [
+        32,
+        32
+      ],
+      "tileable_x": false,
+      "tileable_y": false,
+      "prompt_en": "Small original skate sticker decal, rounded rectangle, thick black outline, cream base with orange dot and mint bar, transparent background, 16-bit pixel art",
+      "notas_uv": "Plano de 0.5 unidades en paredes o en el lado del ledge."
+    }
+  ]
+}

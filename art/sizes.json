@@ -1,0 +1,11 @@
+{
+  "concreto_plaza": [128, 128],
+  "asfalto_grind": [128, 128],
+  "rampa_metal": [128, 128],
+  "ladrillo_tags": [256, 128],
+  "ledge_cera": [128, 64],
+  "coping_oxido": [16, 64],
+  "decal_mancha": [64, 64],
+  "decal_grieta": [64, 64],
+  "decal_sticker": [32, 32]
+}
