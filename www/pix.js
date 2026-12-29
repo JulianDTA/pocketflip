@@ -23,15 +23,24 @@ export const url = c => c.toDataURL();
 
 // ---------- icons ----------
 export const icons = {
-  board: () => sprite(24, 16, (x, y) => {
-    // side view: kicked nose and tail, two trucks, four wheels (two in front)
-    const deck = (y === 6 || y === 7) && x >= 4 && x <= 19;
-    const kickL = (x === 2 || x === 3) && y >= 4 && y <= 6 && y >= 7 - (4 - x), kickR = (x === 20 || x === 21) && y >= 4 && y <= 6 && y >= 7 - (x - 19);
-    if (deck || kickL || kickR) return y === 6 || kickL || kickR ? 'o' : 'O';
-    if (y === 8 && ((x >= 6 && x <= 8) || (x >= 15 && x <= 17))) return 'g';
-    if (y === 9 && (x === 7 || x === 16)) return 'G';
-    for (const cx of [7, 16]){ const d = Math.hypot(x - cx, y - 11.2); if (d < 2.3) return d < .9 ? 'g' : 'w'; }
-    return null;
+  board: () => sprite(28, 28, (x, y) => {
+    // the workshop: a deck upright, seen from below (graphic, trucks, wheels), and a spray can to paint it
+    if (x >= 21 && x <= 26 && y >= 13 && y <= 26){
+      if (y === 13) return x >= 23 && x <= 24 ? 'k' : null;                      // nozzle
+      if (y <= 15) return x >= 22 && x <= 25 ? (x === 22 ? 'w' : 'g') : null;  // cap
+      if (y === 16 || y === 26) return 'G';
+      return x === 21 ? 'Y' : x === 26 ? 'O' : (y >= 19 && y <= 22 ? 'w' : 'o');
+    }
+    for (const ty of [6, 21]){
+      if ((x >= 1 && x <= 3 || x >= 18 && x <= 20) && y >= ty - 2 && y <= ty + 2) return x === 2 || x === 19 ? 'g' : 'w';  // wheels
+      if (x >= 4 && x <= 17 && y >= ty - 1 && y <= ty) return y === ty - 1 ? 'g' : 'G';                                   // trucks
+    }
+    const row = y < 1 || y > 26 ? null : y === 1 || y === 26 ? [8, 13] : y === 2 || y === 25 ? [7, 14] : [6, 15];
+    if (!row || x < row[0] || x > row[1]) return null;
+    if (y >= 12 && y <= 15) return y === 12 || y === 15 ? 'O' : 'y';            // stripe
+    if (x === row[0]) return 'Y';
+    if (x === row[1]) return 'O';
+    return (x + y) % 7 === 0 && y > 2 && y < 25 ? 'r' : 'o';
   }),
   trophy: () => sprite(20, 20, (x, y) => {
     const cx = 9.5;
