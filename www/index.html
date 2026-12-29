@@ -26,36 +26,36 @@ body{margin:0;color:var(--cream);font:16px/1.45 system-ui,-apple-system,'Segoe U
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 #app>*{pointer-events:auto}
-/* LCD module */
-.device{margin:12px 12px 0;padding:10px;border-radius:22px;background:linear-gradient(180deg,#4a4d54,#2d2f34 55%,#222428);box-shadow:0 14px 28px #0009,inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007}
-.lcd{position:relative;border-radius:10px;padding:10px 12px 10px;color:var(--seg);overflow:hidden;
-  background:radial-gradient(130% 100% at 25% 15%,#ffcf80,#f6a53a 50%,#de7f0c);box-shadow:inset 0 3px 10px #0008,inset 0 0 0 2px #0006}
-.lcd::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000000c 0 1px,transparent 1px 3px);pointer-events:none}
-.lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#ffffff40 0 28%,transparent 29%);pointer-events:none}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
-.lab{display:block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;opacity:.75;margin-bottom:4px}
-.f{position:relative;display:inline-block;font-family:D7,monospace;line-height:1;text-shadow:1px 1px 0 #0003;white-space:nowrap}
-.f .g{opacity:.12}
-.f .v{position:absolute;right:0;top:0}
-.num{font-size:clamp(18px,6vw,26px)}
-.r{text-align:right}
-.c{text-align:center}
+/* HUD: sticker cells with ink outlines and hard shadows, numbers in the arcade pixel face */
+.hud{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) 52px;gap:10px;margin:12px 12px 0;align-items:stretch}
+.cell,.combo,.pause{background:var(--paperN);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);color:var(--ink)}
+.cell{padding:8px 10px 9px;min-width:0}
+.cell.r{text-align:right}
+.lab{display:block;font:800 10px/1 system-ui,sans-serif;letter-spacing:.08em;color:#4a463e}
+.val{display:block;margin-top:7px;font:clamp(12px,4.2vw,18px)/1 Arcade,monospace;white-space:nowrap;overflow:hidden}
+.combo{position:relative;overflow:hidden;text-align:center;padding:8px 2px 9px}
+.combo .val{font-size:clamp(13px,4.4vw,18px)}
+.combo.on{background:var(--orange)}
+.combo.on .lab{color:var(--ink)}
+#cbar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ink)}
 #mult.bump{animation:bl .3s steps(2) 2}
-.msg{position:relative;margin-top:10px;font-family:D14,monospace;font-size:clamp(15px,5.2vw,22px);line-height:1.1;white-space:nowrap;text-shadow:1px 1px 0 #0003}
-.msg .g{opacity:.1}
-.msg .v{position:absolute;left:0;top:0;text-transform:uppercase}
-.sub{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-family:D14,monospace;font-size:clamp(11px,3.6vw,14px);line-height:1.1;text-shadow:1px 1px 0 #0003}
-#pts{text-transform:uppercase;white-space:nowrap;overflow:hidden}
-#timer{font-family:D7,monospace;white-space:nowrap}
-.lcd.alert .msg .v{animation:bl .22s steps(2) 5}
 @keyframes bl{50%{opacity:0}}
-.foot{display:flex;gap:14px;align-items:center;padding:0 16px 18px}
-.hint{flex:1;background:#14151899;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35;color:#ddd6c6}
-#diag{margin-top:6px;font:12px/1.3 ui-monospace,Menlo,monospace;color:#f6b25a;font-variant-numeric:tabular-nums}
+.pause{display:grid;place-items:center;cursor:pointer;padding:0;background:var(--sun)}
+.pause:active,.combo:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.foot{display:flex;flex-direction:column;gap:8px;padding:0 12px 14px}
+#diag{font:11px/1.35 ui-monospace,Menlo,monospace;color:var(--sun);background:#111111e0;border-radius:8px;padding:6px 8px;font-variant-numeric:tabular-nums}
 #diag:empty{display:none}
-.knob{flex:none;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;color:var(--cream);font:9px Arcade,monospace;
-  background:radial-gradient(circle at 35% 28%,#62666e,#2d2f34 72%);box-shadow:0 6px 0 #141518,0 12px 18px #0009,inset 0 1px 0 #ffffff45}
-.knob:active{transform:translateY(4px);box-shadow:0 2px 0 #141518,0 6px 10px #0009,inset 0 1px 0 #ffffff45}
+.pill{display:flex;align-items:center;gap:10px;background:var(--paperN);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:7px 10px 7px 7px}
+.st{flex:none;display:flex;align-items:center;gap:7px;max-width:52%;background:var(--ink);color:var(--paperN);border-radius:8px;padding:7px 9px;font:10px/1 Arcade,monospace;white-space:nowrap;overflow:hidden}
+.dot{flex:none;width:8px;height:8px;background:var(--mint)}
+#pop{text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}
+#pts{color:var(--sun)}
+#pts:empty{display:none}
+.pill.alert .st{background:#e8321a}
+.pill.alert .dot{background:var(--sun);animation:bl .22s steps(2) 5}
+#hint{min-width:0;font:600 12.5px/1.3 system-ui,sans-serif}
+.pill.msg #hint{display:none}
+.pill.msg .st{max-width:100%;padding:9px 10px;font-size:11px}
 button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 /* menu: minimal arcade over the turning board */
 .ov{position:fixed;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,#121317 0%,#121317f2 22%,#12131730 34%,#12131730 58%,#121317ee 70%,#121317 100%);
@@ -96,12 +96,6 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 /* ---- neobrutalist layer: thick ink outlines, hard offset shadows, flat colour on cream ---- */
 :root{--ink:#111;--paperN:#fffaf0;--creamN:#efe8da;--mint:#8fe3c0;--sun:#ffd23f}
 body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#e2d9c7 60%,#cfc4ae 100%)}
-.device{border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink),inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007}
-.lcd{border:3px solid var(--ink)}
-.hint{background:var(--paperN);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink)}
-#diag{color:#b04a00}
-.knob{background:var(--orange);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.knob:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 .ov{background:linear-gradient(180deg,var(--creamN) 0%,var(--creamN) 22%,#efe8da00 33%,#efe8da00 58%,var(--creamN) 70%,var(--creamN) 100%);color:var(--ink)}
 .title{color:var(--ink);text-shadow:4px 4px 0 var(--orange);transform:rotate(-2deg)}
 .tag{color:#3a3a3a}
@@ -134,7 +128,7 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
 
 /* ---- big trick card: clean / perfect / new trick / fail ---- */
 .stage{position:relative}
-.big{position:absolute;left:0;right:0;top:5%;display:flex;justify-content:center;pointer-events:none;opacity:0}
+.big{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;pointer-events:none;opacity:0}
 .big.on{opacity:1}
 .big .card{--rot:-3deg;position:relative;width:min(88vw,440px);padding:18px 18px 16px;text-align:center;background:var(--paperN);border:4px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);transform:rotate(var(--rot))}
 .big.on .card{animation:slam .42s cubic-bezier(.2,1.6,.4,1) both}
@@ -152,15 +146,15 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
 .big .tag{position:absolute;left:6%;top:-20px;background:var(--sun);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:7px 10px 5px;font:12px/1 Arcade,monospace;transform:rotate(-8deg)}
 .big .stamp{position:absolute;right:3%;top:-34px;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--sun);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font:11px/1.35 Arcade,monospace;transform:rotate(14deg);animation:stamp .5s .25s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes stamp{0%{transform:scale(0) rotate(-50deg)}100%{transform:scale(1) rotate(14deg)}}
-.big.fail .card{--rot:2deg;background:var(--ink);box-shadow:8px 8px 0 #ff3b1f}
+.big.fail .card{--rot:-2deg;overflow:hidden;padding-bottom:34px;background:var(--ink);box-shadow:8px 8px 0 #ff3b1f}
 .big.fail .name{color:#ff3b1f}
 .big.fail .meta{background:var(--paperN)}
 .big.fail.on .card{animation:slam .35s cubic-bezier(.2,1.6,.4,1) both,shake .45s .35s both}
-.big.fail .card::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-18px;height:18px;border:3px solid var(--ink);background:repeating-linear-gradient(-45deg,var(--sun) 0 12px,var(--ink) 12px 24px);transform:rotate(-3deg)}
+.big.fail .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;border-top:3px solid var(--ink);background:repeating-linear-gradient(-45deg,var(--sun) 0 12px,var(--ink) 12px 24px)}
 @keyframes shake{20%{translate:-9px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}100%{translate:0 0}}
 .big .cf{position:absolute;left:50%;top:45%;width:12px;height:12px;border:2px solid var(--ink);background:var(--c);animation:cf .95s ease-out forwards}
 @keyframes cf{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@media (prefers-reduced-motion:reduce){.big .card,.big .stamp,.big .cf{animation:none!important}.lcd.alert .msg .v,#mult.bump{animation:none}#flash.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.big .card,.big .stamp,.big .cf{animation:none!important}.pill.alert .dot,#mult.bump{animation:none}#flash.on{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
@@ -168,21 +162,16 @@ body{color:var(--ink);background:radial-gradient(90% 60% at 50% 50%,#f1ebdf 0%,#
 <canvas id="cv"></canvas>
 <div id="flash"></div>
 <div id="app">
-  <div class="device">
-    <div class="lcd" id="lcd">
-      <div class="top">
-        <div><span class="lab">SCORE</span><span class="f num"><span class="g">8888888</span><span class="v" id="score">0</span></span></div>
-        <div class="c"><span class="lab">COMBO</span><span class="f num"><span class="g">88</span><span class="v" id="mult">1</span></span></div>
-        <div class="r"><span class="lab">BEST</span><span class="f num"><span class="g">8888888</span><span class="v" id="best">0</span></span></div>
-      </div>
-      <div class="msg"><span class="g">~~~~~~~~~~~~~~~</span><span class="v" id="pop">LISTO</span></div>
-      <div class="sub"><span id="pts"></span><span id="timer"></span></div>
-    </div>
-  </div>
+  <header class="hud">
+    <div class="cell"><span class="lab">PUNTOS</span><span class="val" id="score">0</span></div>
+    <div class="combo" id="combo" aria-label="Multiplicador de combo"><span class="lab">COMBO</span><span class="val">x<span id="mult">1</span></span><i id="cbar"></i></div>
+    <div class="cell r"><span class="lab">RÉCORD</span><span class="val" id="best">0</span></div>
+    <button class="pause" id="menuBtn" aria-label="Menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="4" width="5" height="16" fill="#111"/><rect x="14" y="4" width="5" height="16" fill="#111"/></svg></button>
+  </header>
   <div class="stage" id="stage"><div class="big" id="big" aria-live="polite"></div></div>
   <div class="foot">
-    <div class="hint"><div id="hint">Sujétalo quieto, lánzalo girando y atrápalo con la pantalla hacia arriba.</div><div id="diag"></div></div>
-    <button class="knob" id="menuBtn" aria-label="Menú">MENÚ</button>
+    <div id="diag"></div>
+    <div class="pill" id="pill"><span class="st"><i class="dot"></i><span id="pop">LISTO</span><span id="pts"></span></span><span id="hint">Quieto medio segundo, lánzalo girando y atrápalo plano.</span></div>
   </div>
 </div>
 
@@ -319,6 +308,9 @@ function big(kind, name, meta, isNew){
   const n = B.querySelector('.name'); n.textContent = name; B.querySelector('.meta').textContent = meta;
   const card = B.querySelector('.card'), avail = card.clientWidth - 36;
   n.style.fontSize = '64px'; if (n.scrollWidth > avail) n.style.fontSize = Math.floor(64*avail/n.scrollWidth) + 'px';
+  // sit between the scoreboard and the board's nose, never over the board at rest
+  const st = $('stage').getBoundingClientRect(), room = NOSE_Y - st.top - 18 - (card.offsetHeight + 10);
+  B.style.top = Math.max(isNew ? 40 : kind === 'perfect' ? 26 : 12, Math.min(room, 60)) + 'px';
   if (kind === 'perfect' || isNew){
     const cols = ['#ff7a1a', '#8fe3c0', '#ffd23f', '#fffaf0', '#111'];
     for (let i = 0; i < 18; i++){
@@ -364,9 +356,9 @@ let popT = 0;
 // LCD: message line + sub line; returns to an idle word after a moment
 function idle(word){ $('pop').textContent = word || (mode === 'touch' ? 'DESLIZA' : mode === 'sensor' ? 'LISTO' : 'POCKETFLIP'); }
 function show(text, cls, sub){
-  const l = $('lcd'); $('pop').textContent = text; $('pts').textContent = sub;
-  l.classList.remove('alert'); void l.offsetWidth; if (cls === 'bail') l.classList.add('alert');
-  clearTimeout(popT); popT = setTimeout(() => { idle(); $('pts').textContent = ''; l.classList.remove('alert'); }, 1900);
+  const l = $('pill'); $('pop').textContent = text; $('pts').textContent = sub;
+  l.classList.remove('alert'); void l.offsetWidth; l.classList.add('msg'); if (cls === 'bail') l.classList.add('alert');
+  clearTimeout(popT); popT = setTimeout(() => { idle(); $('pts').textContent = ''; l.classList.remove('alert', 'msg'); }, 1900);
 }
 
 // ---------- motion tracking ----------
@@ -508,7 +500,7 @@ const DEG = Math.PI/180;
 const cv = $('cv');
 // without WebGL the game still runs: tricks, LCD and sound, just no 3D board
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch(e) { $('hint').textContent = 'Este móvil no puede mostrar 3D: el juego funciona igual, mira la pantalla LCD.'; }
+try { renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch(e) { $('hint').textContent = 'Este móvil no puede mostrar 3D: el juego funciona igual, mira el marcador.'; }
 const scene = new THREE.Scene();
 if (renderer){
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -679,7 +671,10 @@ for (const tz of [-.98, .98]){
   }
   board.add(t);
 }
-const REST_Y = .15 + .15 + DT/2 + .012 + .015; // wheels touching the floor
+// exact floor contact: the height that puts the board's lowest vertex on y = 0
+const _box = new THREE.Box3();
+function floorY(){ board.position.y = 0; board.updateMatrixWorld(true); _box.setFromObject(board, true); return -_box.min.y; }
+const REST_Y = floorY(); // on its wheels
 
 // camera framing: keep the board (also when turned sideways) inside the screen
 function size(){
@@ -689,7 +684,10 @@ function size(){
   const d = Math.max(10, need/(2*t*Math.min(1, camera.aspect)), (DL + 1.4)/(2*t));
   camera.position.set(0, d*.66, d*.75); camera.lookAt(0, .75, 0);
   camera.updateProjectionMatrix();
+  const v = new THREE.Vector3(0, REST_Y + DT, -DL/2).project(camera);
+  NOSE_Y = (1 - v.y)/2*h;
 }
+let NOSE_Y = innerHeight*.4;
 addEventListener('resize', size); size();
 
 // --- animation ---
@@ -705,6 +703,20 @@ function replay(res){
   anim = {t0:performance.now(), end, bail:!res.clean, from:board.quaternion.clone()};
   settle = null;
 }
+// the nearest pose a board can really lie in: on its wheels, on either side, or upside down
+const _L = new THREE.Vector3(), _c = new THREE.Quaternion();
+function restPose(q){
+  _L.set(0, 0, 1).applyQuaternion(q); _L.y = 0;
+  if (_L.lengthSq() < 1e-4){ _L.set(1, 0, 0).applyQuaternion(q); _L.set(-_L.z, 0, _L.x); } // standing on its nose: heading from the side
+  const yaw = Math.atan2(_L.x, _L.z)/DEG;
+  let best = new THREE.Quaternion(), bd = Infinity;
+  for (const y of [yaw, yaw + 180]) for (const roll of [0, 90, -90, 180]){
+    pose(_c, roll, y, 0); const d = _c.angleTo(q);
+    if (d < bd){ bd = d; best.copy(_c); }
+  }
+  return best;
+}
+const easeIn = t => t*t;
 function burst(bail){ shake = bail ? .22 : .06; }
 const ease = t => 1 - Math.pow(1 - t, 3);
 const tmpQ = new THREE.Quaternion(), restQ = new THREE.Quaternion();
@@ -713,20 +725,39 @@ function frame(now){
   const dt = Math.min(.05, (now - last)/1000); last = now;
   if (anim){
     const t = Math.min(1, (now - anim.t0)/720), e = ease(t);
-    pose(board.quaternion, anim.end.roll*e, baseSpin + anim.end.spin*e, anim.end.pitch*e);
-    let y = REST_Y + Math.sin(Math.PI*t)*1.3;
-    if (anim.bail && t === 1){
-      // lie where it fell: upside down sits on the grip
-      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(board.quaternion).y;
-      y = up < 0 ? DT/2 + .03 : REST_Y*(.4 + .6*Math.max(0, up));
-      if (now - anim.t0 > 1700){ settle = {t0:now, from:board.quaternion.clone(), y}; anim = null; }
-    } else if (t === 1 && !anim.bail){ baseSpin = (baseSpin + anim.end.spin) % 360; pose(board.quaternion, 0, baseSpin, 0); anim = null; }
-    board.position.y = y;
+    if (!anim.fall){
+      // in the air: never lower than the point where the lowest vertex touches the floor
+      pose(board.quaternion, anim.end.roll*e, baseSpin + anim.end.spin*e, anim.end.pitch*e);
+      const arc = REST_Y + Math.sin(Math.PI*t)*1.3;
+      board.position.y = Math.max(arc, floorY());
+      if (t === 1){
+        if (anim.bail){
+          // it came down crooked: tip over onto its wheels, its side or its back, and touch the floor exactly
+          const rest = restPose(board.quaternion), y0 = board.position.y;
+          board.quaternion.copy(rest); const ry = floorY();
+          anim.fall = {t0:now, from:pose(new THREE.Quaternion(), anim.end.roll, baseSpin + anim.end.spin, anim.end.pitch), rest, y0, ry};
+          board.quaternion.copy(anim.fall.from); board.position.y = y0;
+        } else { baseSpin = (baseSpin + anim.end.spin) % 360; pose(board.quaternion, 0, baseSpin, 0); board.position.y = REST_Y; anim = null; }
+      }
+    } else {
+      const f = anim.fall, u = Math.min(1, (now - f.t0)/360);
+      board.quaternion.copy(f.from).slerp(f.rest, easeIn(u));
+      const drop = f.y0 + (f.ry - f.y0)*easeIn(u);
+      if (u < 1) board.position.y = Math.max(drop, floorY());
+      else {
+        // a small bounce on impact, then it lies still
+        const b = Math.min(1, (now - f.t0 - 360)/200);
+        if (!f.hit){ f.hit = true; shake = Math.max(shake, .14); }
+        board.position.y = f.ry + Math.sin(Math.PI*b)*.07*(1 - b);
+        if (now - f.t0 > 1250){ settle = {t0:now, from:f.rest.clone(), y:f.ry}; anim = null; }
+      }
+    }
   } else if (settle){
-    // hop back onto the wheels
-    const t = Math.min(1, (now - settle.t0)/420), e = ease(t);
+    // hop back onto the wheels, clear of the floor the whole way
+    const t = Math.min(1, (now - settle.t0)/440), e = ease(t);
     tmpQ.copy(settle.from).slerp(restQ.identity(), e); board.quaternion.copy(tmpQ);
-    board.position.y = settle.y + (REST_Y - settle.y)*e + Math.sin(Math.PI*t)*.5;
+    const yy = settle.y + (REST_Y - settle.y)*e + Math.sin(Math.PI*t)*.5;
+    board.position.y = t < 1 ? Math.max(yy, floorY()) : REST_Y;
     if (t === 1){ settle = null; baseSpin = 0; }
   } else if (!mode){
     baseSpin = 0; menuSpin += dt*.5; pose(board.quaternion, Math.sin(menuSpin*.7)*18, menuSpin/DEG, -12); board.position.y = REST_Y + .9 + Math.sin(menuSpin*1.3)*.08;
@@ -739,9 +770,10 @@ function frame(now){
   if (renderer) renderer.render(scene, camera);
   // LCD combo timer
   const left = Math.max(0, comboEnd - performance.now());
-  $('timer').textContent = left ? (left/1000).toFixed(1) : '';
   if (!left && mult > 1) mult = 1;
   $('mult').textContent = mult;
+  $('combo').classList.toggle('on', mult > 1);
+  $('cbar').style.width = (left ? left/50 : 0) + '%';
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -751,8 +783,8 @@ function begin(m){
   mode = m; $('menu').hidden = true; $('sensorMsg').hidden = true;
   score = 0; mult = 1; comboEnd = 0; $('score').textContent = 0;
   $('hint').textContent = m === 'sensor'
-    ? 'Sujétalo quieto medio segundo, lánzalo girando y atrápalo con la pantalla hacia arriba.'
-    : 'Desliza: ← kickflip · → heelflip · ↑ ollie · ↓ shove-it · diagonales = combos · largo = doble.';
+    ? 'Quieto medio segundo, lánzalo girando y atrápalo plano.'
+    : '← kickflip · → heelflip · ↑ ollie · ↓ shove-it · diagonal = combo · largo = doble';
   idle();
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch(e) {}
   sfx('pop');
